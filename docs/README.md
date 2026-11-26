@@ -3,6 +3,7 @@
 | Área | Documento | Finalidade |
 | --- | --- | --- |
 | Referências | [Enunciado do Projeto 1](<references/Projeto 1.pdf>) | Fonte dos requisitos acadêmicos |
+| Desenvolvimento | [Plano de implementação do Projeto 2](development/project-2-plan.md) | Separação dos relatórios, metodologia de agrupamento, etapas e critérios de aceite |
 | Desenvolvimento | [Ambiente e comandos](development/setup.md) | Instalação, versões, ferramentas e validações da etapa 1 |
 | Desenvolvimento | [Ingestão e normalização](development/ingestion.md) | Comando, contratos e intermediários da etapa 2 |
 | Desenvolvimento | [Qualidade e enriquecimento](development/quality.md) | Regras, bloqueios, cobertura e missingness da etapa 3 |
