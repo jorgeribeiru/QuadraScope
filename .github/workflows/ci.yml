@@ -125,7 +125,7 @@ jobs:
             assert.equal(health.status, "ready");
             assert.equal(health.release_id, expected.release_id);
           '
-          for route in / /comparar; do
+          for route in / /comparar /projeto-2; do
             vercel curl "$route" --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
               -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-page.html"
             node --input-type=module -e '

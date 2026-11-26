@@ -1198,6 +1198,16 @@ td:not(:first-child) {
 .nav-item.active {
   background: var(--accent);
 }
+.project-navigation {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #3d4b3b;
+}
+.project-link[aria-current] {
+  background: #253b2f;
+  color: #f6f8ef;
+  box-shadow: inset 3px 0 var(--accent);
+}
 .sidebar-team {
   min-height: 48px;
   border-radius: 8px;

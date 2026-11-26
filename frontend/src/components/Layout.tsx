@@ -5,6 +5,7 @@ import {
   BookOpen,
   ChevronRight,
   Database,
+  Layers,
   LayoutDashboard,
   PanelLeftClose,
   ScanLine,
@@ -38,8 +39,9 @@ function serverSnapshot() {
   return false
 }
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children, project }: { children: React.ReactNode; project: 1 | 2 }) {
   const location = useLocation()
+  const isProjectTwo = project === 2
   const [menuOpen, setMenuOpen] = useState(false)
   const mobile = useSyncExternalStore(subscribeToViewport, mobileSnapshot, serverSnapshot)
   const mobileMenuOpen = mobile && menuOpen
@@ -95,40 +97,67 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <span className="live-dot" />
           NBA · 2025–26<span className="season-phase">Temporada regular</span>
         </div>
-        <p className="nav-label">EXPLORAR</p>
-        <nav aria-label="Navegação principal">
-          {navigation.map(({ to, label, Icon }) => (
-            <Link
-              key={to}
-              to={selectionHref(to, location.search)}
-              aria-current={active?.to === to ? 'page' : undefined}
-              className={`nav-item ${active?.to === to ? 'active' : ''}`}
-              onClick={closeNavigation}
-            >
-              <Icon size={19} />
-              {label}
-              {active?.to === to && <ChevronRight size={15} />}
-            </Link>
-          ))}
+        <p id="projetos-label" className="nav-label">
+          PROJETOS
+        </p>
+        <nav className="project-navigation" aria-labelledby="projetos-label">
+          <Link
+            to={selectionHref('/', location.search)}
+            aria-current={project === 1 ? 'true' : undefined}
+            className="nav-item project-link"
+            onClick={closeNavigation}
+          >
+            <BarChart3 size={19} aria-hidden="true" />
+            Projeto 1
+          </Link>
+          <Link
+            to="/projeto-2"
+            aria-current={isProjectTwo ? 'page' : undefined}
+            className="nav-item project-link"
+            onClick={closeNavigation}
+          >
+            <Layers size={19} aria-hidden="true" />
+            Projeto 2
+          </Link>
         </nav>
-        <div className="sidebar-teams">
-          <p className="nav-label">EM FOCO</p>
-          {teams.map((team) => (
-            <Link
-              to={`/times/${team.id}`}
-              className="sidebar-team"
-              key={team.id}
-              onClick={closeNavigation}
-            >
-              <img className="team-logo" src={team.logo} alt="" width="32" height="32" />
-              <span>
-                {team.city}
-                <strong>{team.nickname}</strong>
-              </span>
-              <ArrowUpRight size={15} />
-            </Link>
-          ))}
-        </div>
+        {!isProjectTwo && (
+          <>
+            <p className="nav-label">EXPLORAR</p>
+            <nav aria-label="Navegação principal">
+              {navigation.map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={selectionHref(to, location.search)}
+                  aria-current={active?.to === to ? 'page' : undefined}
+                  className={`nav-item ${active?.to === to ? 'active' : ''}`}
+                  onClick={closeNavigation}
+                >
+                  <Icon size={19} />
+                  {label}
+                  {active?.to === to && <ChevronRight size={15} />}
+                </Link>
+              ))}
+            </nav>
+            <div className="sidebar-teams">
+              <p className="nav-label">EM FOCO</p>
+              {teams.map((team) => (
+                <Link
+                  to={`/times/${team.id}`}
+                  className="sidebar-team"
+                  key={team.id}
+                  onClick={closeNavigation}
+                >
+                  <img className="team-logo" src={team.logo} alt="" width="32" height="32" />
+                  <span>
+                    {team.city}
+                    <strong>{team.nickname}</strong>
+                  </span>
+                  <ArrowUpRight size={15} />
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
         <div className="sidebar-footer">
           <BookOpen size={18} />
           <div>
@@ -151,24 +180,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </button>
             <span className="breadcrumb">RELATÓRIO NBA</span>
             <ChevronRight size={14} />
-            <span>{active?.label || 'Página'}</span>
+            <span>{isProjectTwo ? 'Projeto 2' : active?.label || 'Página'}</span>
           </div>
-          <ReportSearch />
+          {!isProjectTwo && <ReportSearch />}
           <span className="topbar-status">
             <Activity size={15} />
-            Análise descritiva
+            {isProjectTwo ? 'Agrupamento' : 'Análise descritiva'}
           </span>
         </header>
         <main ref={mainRef} id="conteudo" tabIndex={-1} inert={mobileMenuOpen}>
           <div className="page-heading">
             <div>
-              <div className="eyebrow">ATLANTA HAWKS × HOUSTON ROCKETS</div>
+              <div className="eyebrow">
+                {isProjectTwo ? 'ANÁLISE DE AGRUPAMENTO' : 'ATLANTA HAWKS × HOUSTON ROCKETS'}
+              </div>
               <h1>
-                {active?.to === '/'
-                  ? 'O jogo, em perspectiva.'
-                  : active?.label || 'Página não encontrada'}
+                {isProjectTwo
+                  ? 'Projeto 2'
+                  : active?.to === '/'
+                    ? 'O jogo, em perspectiva.'
+                    : active?.label || 'Página não encontrada'}
               </h1>
-              <p>Projeto 1 · Laboratório de Ciência de Dados</p>
+              <p>{!isProjectTwo && 'Projeto 1 · '}Laboratório de Ciência de Dados</p>
             </div>
             <span className="season-tag">
               2025<span>—</span>26
@@ -179,9 +212,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <SectionNavigation />
           <footer className="page-footer">
             <span>QuadraScope · Laboratório de Ciência de Dados · UFAPE</span>
-            <Link to="/dados#origem">
-              Sobre os dados <ArrowUpRight size={13} />
-            </Link>
+            {!isProjectTwo && (
+              <Link to="/dados#origem">
+                Sobre os dados <ArrowUpRight size={13} />
+              </Link>
+            )}
           </footer>
         </main>
       </div>

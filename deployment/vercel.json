@@ -6,6 +6,7 @@
     {"source": "/comparar", "destination": "/"},
     {"source": "/dados", "destination": "/"},
     {"source": "/fora-da-curva", "destination": "/"},
+    {"source": "/projeto-2", "destination": "/"},
     {"source": "/times/:teamId", "destination": "/"}
   ]
 }
