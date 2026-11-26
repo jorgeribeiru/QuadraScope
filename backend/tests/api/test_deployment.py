@@ -13,6 +13,7 @@ from backend.app.config import Settings, settings
 from backend.artifacts.build import build_dataset
 from backend.artifacts.serialization import ArtifactError, digest
 from backend.repositories.artifacts import ArtifactRepository
+from backend.scripts.build_kmeans import publish
 from backend.scripts.prepare_deployment import prepare_deployment
 
 pytestmark = pytest.mark.api
@@ -38,6 +39,7 @@ def deployment_source(tmp_path_factory):
     (frontend / "assets").mkdir()
     (frontend / "assets/app.js").write_text("console.log('app')")
     build_dataset(config)
+    publish(config)
     return config
 
 
@@ -112,7 +114,9 @@ def test_spa_fallback_keeps_api_404_and_static_asset_semantics(source, monkeypat
         assert client.get("/assets/missing.js", headers={"Accept": "text/html"}).status_code == 404
         response = client.get("/api/v1/missing", headers={"Accept": "text/html"})
         assert response.status_code == 404 and response.json()["error"]["code"] == "not_found"
-        assert len(json.loads(client.get("/openapi.json").text)["paths"]) == 10
+        paths = json.loads(client.get("/openapi.json").text)["paths"]
+        assert sum(path.startswith("/api/v1/") for path in paths) == 10
+        assert client.get("/api/projeto-2/v1/kmeans").json()["configuration"]["k"] == 2
 
 
 def test_telemetry_preserves_unavailable_artifacts_and_validation_errors(source, monkeypatch):
@@ -129,6 +133,7 @@ def test_telemetry_preserves_unavailable_artifacts_and_validation_errors(source,
         assert unavailable.json()["error"]["code"] == "artifacts_unavailable"
         assert unavailable.headers["x-quadrascope-first-request"] == "1"
         assert "qs_startup;dur=" in unavailable.headers["server-timing"]
+        assert client.get("/api/projeto-2/v1/kmeans").status_code == 503
         invalid = client.get("/api/v1/health?a=1&a=2")
         assert invalid.status_code == 422
         assert invalid.headers["x-quadrascope-first-request"] == "0"

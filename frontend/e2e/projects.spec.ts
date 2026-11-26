@@ -26,12 +26,37 @@ test('abre o Projeto 2 pela navegação e mantém as áreas separadas em link di
     if (new URL(request.url()).pathname === '/api/v1/meta') metadataRequests.push(request.url())
   })
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Relatório em preparação' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Partidas e atribuições' })).toBeVisible()
   expect(metadataRequests).toEqual([])
 
   await projects.getByRole('link', { name: 'Projeto 1', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'O jogo, em perspectiva.' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
+})
+
+test('seleciona K, time e variável com os resultados conjuntos preservados', async ({ page }) => {
+  await page.goto('/projeto-2')
+  const config = page.getByLabel('Número de grupos (K)')
+  const team = page.getByLabel('Time exibido')
+  const metric = page.getByLabel('Variável exibida')
+  await expect(
+    page.getByRole('table', { name: 'Partidas na seleção · K = 2' }).getByRole('row'),
+  ).toHaveCount(150)
+  await config.selectOption('3')
+  await team.selectOption('1610612745')
+  await metric.selectOption('REB')
+  await expect(page.getByRole('heading', { name: 'Perfis e interpretação · K = 3' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Boxplot por grupo · Rebotes' })).toBeVisible()
+  await expect(
+    page.getByRole('table', { name: 'Partidas na seleção · K = 3' }).getByRole('row'),
+  ).toHaveCount(75)
+  await expect(page.locator('#conteudo canvas')).toHaveCount(7)
+  await page.reload()
+  await expect(config).toHaveValue('3')
+  await expect(team).toHaveValue('1610612745')
+  await expect(metric).toHaveValue('REB')
+  await config.selectOption('4')
+  await expect(page.getByRole('heading', { name: 'Perfis e interpretação · K = 4' })).toBeVisible()
 })
 
 test('fecha a navegação móvel e leva o foco ao Projeto 2', async ({ page }) => {

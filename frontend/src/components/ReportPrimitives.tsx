@@ -20,7 +20,7 @@ export function ReportSection({
 }: {
   id: string
   title: string
-  requirements: string
+  requirements?: string
   children: React.ReactNode
 }) {
   return (
@@ -32,7 +32,7 @@ export function ReportSection({
     >
       <div className="panel-heading">
         <h2 id={`${id}-title`}>{title}</h2>
-        {!/^R\d/.test(requirements) && <span className="tag">{requirements}</span>}
+        {requirements && !/^R\d/.test(requirements) && <span className="tag">{requirements}</span>}
       </div>
       {children}
       <SectionActions id={id} />

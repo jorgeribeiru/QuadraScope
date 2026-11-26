@@ -72,12 +72,15 @@ data-anomalies:
 
 data-build:
 	$(UV) run --locked python -m backend.scripts.build_data build
+	$(UV) run --locked python -m backend.scripts.build_kmeans build
 
 data-validate:
 	$(UV) run --locked python -m backend.scripts.build_data validate
+	$(UV) run --locked python -m backend.scripts.build_kmeans validate
 
 data-reproduce:
 	$(UV) run --locked python -m backend.scripts.build_data reproduce
+	$(UV) run --locked python -m backend.scripts.build_kmeans reproduce
 
 data-package-runtime:
 	$(UV) run --locked python -m backend.scripts.build_data package-runtime

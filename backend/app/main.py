@@ -23,8 +23,10 @@ from backend.app.queries import (
     NoQuery,
 )
 from backend.app.services import AnalysisService
+from backend.artifacts.kmeans_models import KMeansManifest, KMeansQuery, KMeansResponse
 from backend.artifacts.serialization import ArtifactError, canonical_bytes, digest
 from backend.repositories.artifacts import ArtifactRepository
+from backend.repositories.kmeans import KMeansRepository
 
 logger = logging.getLogger(__name__)
 ERRORS = {code: {"model": schemas.ErrorResponse} for code in (404, 422, 503)}
@@ -50,6 +52,16 @@ def service(request: Request) -> AnalysisService:
 
 
 Service = Annotated[AnalysisService, Depends(service)]
+
+
+def kmeans_repository(request: Request) -> KMeansRepository:
+    repository = request.app.state.kmeans
+    if repository is None:
+        raise HTTPException(503, "Resultados do Projeto 2 indisponíveis.")
+    return repository
+
+
+KMeansData = Annotated[KMeansRepository, Depends(kmeans_repository)]
 
 
 def ensure_team(team, analysis):
@@ -87,13 +99,19 @@ def create_app(config: Settings = settings, artifact_root: Path | None = None) -
     @asynccontextmanager
     async def lifespan(application):
         application.state.analysis = None
+        application.state.kmeans = None
         try:
             repository = ArtifactRepository(configured_root, config)
             application.state.analysis = AnalysisService(repository, config)
         except (ArtifactError, OSError) as error:
             logger.error("Não foi possível carregar os artefatos: %s", error)
+        try:
+            application.state.kmeans = KMeansRepository(configured_root, config)
+        except (ArtifactError, OSError) as error:
+            logger.warning("Não foi possível carregar o agrupamento: %s", error)
         yield
         application.state.analysis = None
+        application.state.kmeans = None
 
     application = FastAPI(
         title="QuadraScope API",
@@ -302,6 +320,22 @@ def create_app(config: Settings = settings, artifact_root: Path | None = None) -
         )
 
     application.include_router(router)
+
+    project_two = APIRouter(
+        prefix="/api/projeto-2/v1",
+        tags=["Projeto 2"],
+        responses={**ERRORS, 304: {"description": "Conteúdo não modificado"}},
+    )
+
+    @project_two.get("/kmeans", response_model=KMeansResponse)
+    def kmeans(request: Request, repository: KMeansData, query: Annotated[KMeansQuery, Query()]):
+        return respond(request, KMeansResponse, repository.result(query.k))
+
+    @project_two.get("/kmeans/meta", response_model=KMeansManifest)
+    def kmeans_meta(request: Request, repository: KMeansData, query: Annotated[NoQuery, Query()]):
+        return respond(request, KMeansManifest, repository.manifest)
+
+    application.include_router(project_two)
     return application
 
 

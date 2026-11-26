@@ -5,14 +5,17 @@ import shutil
 from dataclasses import replace
 from statistics import mean, variance
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from sklearn.metrics import silhouette_score
 
 from backend.app.config import Settings, settings
 from backend.app.main import create_app
 from backend.artifacts.build import build_dataset
 from backend.artifacts.serialization import canonical_bytes
 from backend.repositories.artifacts import ArtifactRepository
+from backend.scripts.build_kmeans import publish
 
 pytestmark = pytest.mark.api
 PREFIX = "/api/v1"
@@ -44,6 +47,42 @@ def get(client, path, params=None, status=200):
     assert response.status_code == status, response.text
     assert "NaN" not in response.text and "Infinity" not in response.text
     return response.json()
+
+
+def test_kmeans_matches_joint_observations_and_http_contract(dataset, client):
+    path = "/api/projeto-2/v1/kmeans"
+    assert client.get(path).status_code == 503
+    assert client.get(f"{PREFIX}/health").status_code == 200
+    publish(dataset)
+
+    with TestClient(create_app(dataset)) as current:
+        for k in (2, 3, 4):
+            response = current.get(path, params={"k": k})
+            assert response.status_code == 200
+            result = response.json()
+            config = result["configuration"]
+            games = result["games"]
+            labels = np.array(config["assignments"])
+            assert len(games) == len(labels) == 149
+            assert sum(row["size"] for row in config["profiles"][ATL]) == 75
+            assert sum(row["size"] for row in config["profiles"][HOU]) == 74
+            assert config["k"] == k and len(config["clusters"]) == k
+            matrix = np.array(
+                [[row["values"][code] for code in result["metrics"]] for row in games]
+            )
+            scaled = (matrix - matrix.mean(axis=0)) / matrix.std(axis=0)
+            assert config["silhouette"] == pytest.approx(silhouette_score(scaled, labels))
+            assert config["inertia"] == pytest.approx(
+                sum(
+                    ((group - group.mean(axis=0)) ** 2).sum()
+                    for group in (scaled[labels == label] for label in range(1, k + 1))
+                )
+            )
+            cached = current.get(
+                path, params={"k": k}, headers={"If-None-Match": response.headers["etag"]}
+            )
+            assert cached.status_code == 304
+        assert current.get(path, params={"k": 5}).status_code == 422
 
 
 def test_metadata_dictionary_and_primary_vs_context_teams(client):
@@ -324,7 +363,8 @@ def test_openapi_matches_versioned_export_and_documents_errors_without_startup()
     schema = create_app().openapi()
     exported = settings.project_root / "docs/api/openapi.json"
     assert exported.read_bytes() == canonical_bytes(schema)
-    assert len(schema["paths"]) == 10
+    assert sum(path.startswith("/api/v1/") for path in schema["paths"]) == 10
+    assert "/api/projeto-2/v1/kmeans" in schema["paths"]
     assert all("requestBody" not in route["get"] for route in schema["paths"].values())
     for path in schema["paths"].values():
         assert set(path["get"]["responses"]) >= {"200", "304", "404", "422", "503"}

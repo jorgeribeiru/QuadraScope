@@ -4,6 +4,7 @@ import type { Filters, Metric } from './filters'
 export type Meta = components['schemas']['MetaResponse']
 export type Method = components['schemas']['Anomaly']['method']
 export type Context = components['schemas']['Context']
+export type KMeansResult = components['schemas']['KMeansResponse']
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -42,6 +43,10 @@ async function unwrap<T>(
   }
 }
 export const api = {
+  kmeansMeta: (signal?: AbortSignal) =>
+    unwrap(client.GET('/api/projeto-2/v1/kmeans/meta', { signal })),
+  kmeans: (k: number, signal?: AbortSignal) =>
+    unwrap(client.GET('/api/projeto-2/v1/kmeans', { params: { query: { k } }, signal })),
   meta: (signal?: AbortSignal) => unwrap(client.GET('/api/v1/meta', { signal })),
   summary: (team: string, filters: Filters, signal?: AbortSignal) =>
     unwrap(

@@ -1208,6 +1208,45 @@ td:not(:first-child) {
   color: #f6f8ef;
   box-shadow: inset 3px 0 var(--accent);
 }
+.kmeans-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+.kmeans-controls p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.kmeans-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 16px;
+}
+.kmeans-chart {
+  min-width: 0;
+  margin: 0 0 16px;
+}
+.kmeans-chart h3 {
+  margin-top: 0;
+}
+.kmeans-chart figcaption {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+.kmeans-highlights {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.kmeans-theory dt {
+  margin-top: 16px;
+  font-weight: 700;
+}
+.kmeans-theory dd {
+  margin: 4px 0 0;
+}
 .sidebar-team {
   min-height: 48px;
   border-radius: 8px;

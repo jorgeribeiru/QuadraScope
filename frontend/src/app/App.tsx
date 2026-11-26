@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import {
   Route,
   Routes,
@@ -17,6 +17,11 @@ import { Anomalies, Comparison, DataPage, Overview, TeamProfile } from '@/featur
 import { Guide } from '@/features/Guide'
 
 const projectTwoPath = '/projeto-2'
+const KMeansReport = lazy(() =>
+  import('@/features/project-two/KMeansReport').then((module) => ({
+    default: module.KMeansReport,
+  })),
+)
 
 export function App() {
   const location = useLocation()
@@ -37,13 +42,9 @@ export function App() {
   return (
     <Layout project={isProjectTwo ? 2 : 1}>
       {isProjectTwo ? (
-        <section className="state-panel">
-          <h2>Relatório em preparação</h2>
-          <p>
-            Esta área vai reunir a análise de agrupamento dos jogos de Atlanta e Houston e dos
-            perfis das 30 equipes da NBA.
-          </p>
-        </section>
+        <Suspense fallback={<Loading />}>
+          <KMeansReport />
+        </Suspense>
       ) : isGuide ? (
         <Guide />
       ) : selection.issues.length > 0 ? (

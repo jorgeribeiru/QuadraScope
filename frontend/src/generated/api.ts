@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/projeto-2/v1/kmeans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kmeans */
+        get: operations["kmeans_api_projeto_2_v1_kmeans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projeto-2/v1/kmeans/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kmeans Meta */
+        get: operations["kmeans_meta_api_projeto_2_v1_kmeans_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/anomalies": {
         parameters: {
             query?: never;
@@ -395,6 +429,43 @@ export interface components {
             /** Value */
             value: number | number[] | null;
         };
+        /** Cluster */
+        Cluster: {
+            /** Balance Distance */
+            balance_distance: number;
+            /** Id */
+            id: number;
+            /** Means */
+            means: {
+                [key: string]: number;
+            };
+            /** Size */
+            size: number;
+            /** Standardized Means */
+            standardized_means: {
+                [key: string]: number;
+            };
+        };
+        /** ClusterDistribution */
+        ClusterDistribution: {
+            /** Box */
+            box: number[];
+            /** Histogram */
+            histogram: number[];
+            /** Outliers */
+            outliers: components["schemas"]["Outlier"][];
+        };
+        /** ClusterView */
+        ClusterView: {
+            /** Distributions */
+            distributions: {
+                [key: string]: components["schemas"]["ClusterDistribution"] | null;
+            };
+            /** Id */
+            id: number;
+            /** Size */
+            size: number;
+        };
         /** ColumnQuality */
         ColumnQuality: {
             /** Canonical */
@@ -435,6 +506,30 @@ export interface components {
             selected_summary: components["schemas"]["SummaryRow"][];
             /** Summary */
             summary: components["schemas"]["SummaryRow"][];
+        };
+        /** Configuration */
+        Configuration: {
+            /** Assignments */
+            assignments: number[];
+            /** Clusters */
+            clusters: components["schemas"]["Cluster"][];
+            /** Inertia */
+            inertia: number;
+            /**
+             * K
+             * @enum {integer}
+             */
+            k: 2 | 3 | 4;
+            /** Profiles */
+            profiles: {
+                [key: string]: components["schemas"]["ClusterView"][];
+            };
+            /** Silhouette */
+            silhouette: number;
+            /** Smallest Cluster */
+            smallest_cluster: number;
+            /** Stability */
+            stability: number;
         };
         /** Context */
         Context: {
@@ -607,6 +702,24 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["Error"];
         };
+        /** Game */
+        Game: {
+            /**
+             * Game Date
+             * Format: date
+             */
+            game_date: string;
+            /** Game Id */
+            game_id: string;
+            /** Matchup */
+            matchup: string;
+            /** Team Id */
+            team_id: string;
+            /** Values */
+            values: {
+                [key: string]: number;
+            };
+        };
         /** GrubbsTest */
         GrubbsTest: {
             /**
@@ -757,6 +870,58 @@ export interface components {
             /** X */
             x: number[];
         };
+        /** KMeansManifest */
+        KMeansManifest: {
+            /**
+             * Analysis Version
+             * @constant
+             */
+            analysis_version: "1.0.0";
+            /** Dataset Sha256 */
+            dataset_sha256: string;
+            /** Dependencies */
+            dependencies: {
+                [key: string]: string;
+            };
+            /** Release Id */
+            release_id: string;
+            /** Report Sha256 */
+            report_sha256: string;
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: "1.0.0";
+        };
+        /** KMeansResponse */
+        KMeansResponse: {
+            /** Balance Limit */
+            balance_limit: number;
+            configuration: components["schemas"]["Configuration"];
+            /** Games */
+            games: components["schemas"]["Game"][];
+            /** Histogram Edges */
+            histogram_edges: {
+                [key: string]: number[];
+            };
+            manifest: components["schemas"]["KMeansManifest"];
+            /** Metrics */
+            metrics: ("PTS" | "REB" | "AST" | "STL" | "BLK" | "PF" | "FG3M")[];
+            parameters: components["schemas"]["Parameters"];
+            /**
+             * Recommended K
+             * @enum {integer}
+             */
+            recommended_k: 2 | 3 | 4;
+            /** Scores */
+            scores: components["schemas"]["Score"][];
+            /** Stability Seeds */
+            stability_seeds: number[];
+            /** Team Ids */
+            team_ids: string[];
+            /** Team Summaries */
+            team_summaries: components["schemas"]["TeamSummary"][];
+        };
         /** Matrix */
         Matrix: {
             /** Rows */
@@ -815,6 +980,13 @@ export interface components {
             };
             source: components["schemas"]["Source"];
         };
+        /** Outlier */
+        Outlier: {
+            /** Game Id */
+            game_id: string;
+            /** Value */
+            value: number;
+        };
         /** OutlierAvailability */
         OutlierAvailability: {
             /** Count */
@@ -826,6 +998,18 @@ export interface components {
              * @enum {string}
              */
             status: "not_evaluated" | "not_applicable";
+        };
+        /** Parameters */
+        Parameters: {
+            /**
+             * Init
+             * @constant
+             */
+            init: "k-means++";
+            /** N Init */
+            n_init: number;
+            /** Random State */
+            random_state: number;
         };
         /** Period */
         Period: {
@@ -938,6 +1122,22 @@ export interface components {
             /** Team Id */
             team_id: string;
         };
+        /** Score */
+        Score: {
+            /** Inertia */
+            inertia: number;
+            /**
+             * K
+             * @enum {integer}
+             */
+            k: 2 | 3 | 4;
+            /** Silhouette */
+            silhouette: number;
+            /** Smallest Cluster */
+            smallest_cluster: number;
+            /** Stability */
+            stability: number;
+        };
         /** Selection */
         Selection: {
             /** From */
@@ -1049,6 +1249,19 @@ export interface components {
             /** Team Id */
             team_id: string;
         };
+        /** TeamSummary */
+        TeamSummary: {
+            /** Assists Mean */
+            assists_mean: number;
+            /** Points Assists R */
+            points_assists_r: number | null;
+            /** Points Mean */
+            points_mean: number;
+            /** Size */
+            size: number;
+            /** Team Id */
+            team_id: string;
+        };
         /** TeamsResponse */
         TeamsResponse: {
             context: components["schemas"]["Context"];
@@ -1064,6 +1277,116 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    kmeans_api_projeto_2_v1_kmeans_get: {
+        parameters: {
+            query?: {
+                k?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KMeansResponse"];
+                };
+            };
+            /** @description Conteúdo não modificado */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    kmeans_meta_api_projeto_2_v1_kmeans_meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KMeansManifest"];
+                };
+            };
+            /** @description Conteúdo não modificado */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     anomalies_api_v1_anomalies_get: {
         parameters: {
             query: {
