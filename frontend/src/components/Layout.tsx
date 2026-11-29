@@ -5,6 +5,9 @@ import {
   BookOpen,
   ChevronRight,
   Database,
+  GitCompareArrows,
+  Globe,
+  GraduationCap,
   Layers,
   LayoutDashboard,
   PanelLeftClose,
@@ -25,6 +28,36 @@ const navigation = [
   { to: '/comparar', label: 'Comparação', Icon: BarChart3 },
   { to: '/fora-da-curva', label: 'Fora da curva', Icon: ScanLine },
   { to: '/dados', label: 'Dados e métodos', Icon: Database },
+]
+const projectTwoNavigation = [
+  {
+    to: '/projeto-2',
+    label: 'Atlanta e Houston',
+    heading: 'Partes 1 e 2 · Atlanta e Houston',
+    eyebrow: 'PROJETO 2 · CLUSTERING EM 149 PARTIDAS',
+    Icon: Layers,
+  },
+  {
+    to: '/projeto-2/liga',
+    label: 'Liga (30 times)',
+    heading: 'Parte 3 · Liga completa (30 times)',
+    eyebrow: 'PROJETO 2 · PERFIS DAS 30 FRANQUIAS DA NBA',
+    Icon: Globe,
+  },
+  {
+    to: '/projeto-2/comparacao',
+    label: 'Comparação',
+    heading: 'Comparação dos 5 algoritmos',
+    eyebrow: 'PROJETO 2 · TOMADA DE DECISÃO',
+    Icon: GitCompareArrows,
+  },
+  {
+    to: '/projeto-2/teoria',
+    label: 'Teoria',
+    heading: 'Teoria e matemática dos algoritmos',
+    eyebrow: 'PROJETO 2 · FUNDAMENTOS TEÓRICOS',
+    Icon: GraduationCap,
+  },
 ]
 const mobileQuery = '(max-width: 700px)'
 function subscribeToViewport(callback: () => void) {
@@ -63,10 +96,14 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
       setMenuOpen(false)
     }
   }
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/'
   const active = navigation.find((item) =>
     item.to === '/'
-      ? location.pathname === '/'
-      : location.pathname.startsWith(item.to.split('/').slice(0, 2).join('/')),
+      ? normalizedPath === '/'
+      : normalizedPath.startsWith(item.to.split('/').slice(0, 2).join('/')),
+  )
+  const activeProjectTwo = projectTwoNavigation.find((item) =>
+    item.to === '/projeto-2' ? normalizedPath === '/projeto-2' : normalizedPath === item.to,
   )
   return (
     <div
@@ -112,7 +149,7 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
           </Link>
           <Link
             to="/projeto-2"
-            aria-current={isProjectTwo ? 'page' : undefined}
+            aria-current={isProjectTwo ? 'true' : undefined}
             className="nav-item project-link"
             onClick={closeNavigation}
           >
@@ -120,7 +157,26 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
             Projeto 2
           </Link>
         </nav>
-        {!isProjectTwo && (
+        {isProjectTwo ? (
+          <>
+            <p className="nav-label">PROJETO 2</p>
+            <nav aria-label="Navegação do Projeto 2">
+              {projectTwoNavigation.map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  aria-current={activeProjectTwo?.to === to ? 'page' : undefined}
+                  className={`nav-item ${activeProjectTwo?.to === to ? 'active' : ''}`}
+                  onClick={closeNavigation}
+                >
+                  <Icon size={19} />
+                  {label}
+                  {activeProjectTwo?.to === to && <ChevronRight size={15} />}
+                </Link>
+              ))}
+            </nav>
+          </>
+        ) : (
           <>
             <p className="nav-label">EXPLORAR</p>
             <nav aria-label="Navegação principal">
@@ -180,7 +236,11 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
             </button>
             <span className="breadcrumb">RELATÓRIO NBA</span>
             <ChevronRight size={14} />
-            <span>{isProjectTwo ? 'Projeto 2' : active?.label || 'Página'}</span>
+            <span>
+              {isProjectTwo
+                ? `Projeto 2 · ${activeProjectTwo?.label ?? 'Página'}`
+                : active?.label || 'Página'}
+            </span>
           </div>
           {!isProjectTwo && <ReportSearch />}
           <span className="topbar-status">
@@ -192,16 +252,18 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
           <div className="page-heading">
             <div>
               <div className="eyebrow">
-                {isProjectTwo ? 'ANÁLISE DE AGRUPAMENTO' : 'ATLANTA HAWKS × HOUSTON ROCKETS'}
+                {isProjectTwo
+                  ? (activeProjectTwo?.eyebrow ?? 'PROJETO 2 · ANÁLISE DE AGRUPAMENTO')
+                  : 'ATLANTA HAWKS × HOUSTON ROCKETS'}
               </div>
               <h1>
                 {isProjectTwo
-                  ? 'Projeto 2'
+                  ? (activeProjectTwo?.heading ?? 'Projeto 2')
                   : active?.to === '/'
                     ? 'O jogo, em perspectiva.'
                     : active?.label || 'Página não encontrada'}
               </h1>
-              <p>{!isProjectTwo && 'Projeto 1 · '}Laboratório de Ciência de Dados</p>
+              <p>{isProjectTwo ? 'Projeto 2 · ' : 'Projeto 1 · '}Laboratório de Ciência de Dados</p>
             </div>
             <span className="season-tag">
               2025<span>—</span>26

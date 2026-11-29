@@ -4,7 +4,11 @@ import type { Filters, Metric } from './filters'
 export type Meta = components['schemas']['MetaResponse']
 export type Method = components['schemas']['Anomaly']['method']
 export type Context = components['schemas']['Context']
-export type KMeansResult = components['schemas']['KMeansResponse']
+export type ProjectTwoManifest = components['schemas']['ProjectTwoManifest']
+export type ClusteringResult = components['schemas']['ClusteringResponse']
+export type ProjectTwoComparison = components['schemas']['ProjectTwoComparisonResponse']
+export type ProjectTwoScope = ClusteringResult['scope']
+export type ProjectTwoAlgorithm = ClusteringResult['algorithm']
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -43,10 +47,22 @@ async function unwrap<T>(
   }
 }
 export const api = {
-  kmeansMeta: (signal?: AbortSignal) =>
-    unwrap(client.GET('/api/projeto-2/v1/kmeans/meta', { signal })),
-  kmeans: (k: number, signal?: AbortSignal) =>
-    unwrap(client.GET('/api/projeto-2/v1/kmeans', { params: { query: { k } }, signal })),
+  projectTwoMeta: (signal?: AbortSignal) =>
+    unwrap(client.GET('/api/projeto-2/v1/meta', { signal })),
+  projectTwoClustering: (
+    scope: ProjectTwoScope,
+    algorithm: ProjectTwoAlgorithm,
+    config?: string,
+    signal?: AbortSignal,
+  ) =>
+    unwrap(
+      client.GET('/api/projeto-2/v1/clustering', {
+        params: { query: { scope, algorithm, ...(config ? { config } : {}) } },
+        signal,
+      }),
+    ),
+  projectTwoComparison: (scope: ProjectTwoScope, signal?: AbortSignal) =>
+    unwrap(client.GET('/api/projeto-2/v1/comparison', { params: { query: { scope } }, signal })),
   meta: (signal?: AbortSignal) => unwrap(client.GET('/api/v1/meta', { signal })),
   summary: (team: string, filters: Filters, signal?: AbortSignal) =>
     unwrap(

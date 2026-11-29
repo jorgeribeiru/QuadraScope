@@ -16,16 +16,17 @@ import { discardPreviousReleases, metaOptions } from '@/lib/queries'
 import { Anomalies, Comparison, DataPage, Overview, TeamProfile } from '@/features/Reports'
 import { Guide } from '@/features/Guide'
 
-const projectTwoPath = '/projeto-2'
-const KMeansReport = lazy(() =>
-  import('@/features/project-two/KMeansReport').then((module) => ({
-    default: module.KMeansReport,
+const ProjectTwoRoutes = lazy(() =>
+  import('@/features/project-two/ProjectTwoRoutes').then((module) => ({
+    default: module.ProjectTwoRoutes,
   })),
 )
 
 export function App() {
   const location = useLocation()
-  const isProjectTwo = Boolean(matchPath(projectTwoPath, location.pathname))
+  const isProjectTwo = Boolean(
+    matchPath('/projeto-2', location.pathname) || matchPath('/projeto-2/*', location.pathname),
+  )
   const isGuide = location.pathname.replace(/\/+$/, '') === '/guia'
   const meta = useQuery({ ...metaOptions, enabled: !isGuide && !isProjectTwo })
   const client = useQueryClient()
@@ -43,7 +44,7 @@ export function App() {
     <Layout project={isProjectTwo ? 2 : 1}>
       {isProjectTwo ? (
         <Suspense fallback={<Loading />}>
-          <KMeansReport />
+          <ProjectTwoRoutes />
         </Suspense>
       ) : isGuide ? (
         <Guide />
