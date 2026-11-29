@@ -72,15 +72,15 @@ data-anomalies:
 
 data-build:
 	$(UV) run --locked python -m backend.scripts.build_data build
-	$(UV) run --locked python -m backend.scripts.build_kmeans build
+	$(UV) run --locked python -m backend.scripts.build_project2 build
 
 data-validate:
 	$(UV) run --locked python -m backend.scripts.build_data validate
-	$(UV) run --locked python -m backend.scripts.build_kmeans validate
+	$(UV) run --locked python -m backend.scripts.build_project2 validate
 
 data-reproduce:
 	$(UV) run --locked python -m backend.scripts.build_data reproduce
-	$(UV) run --locked python -m backend.scripts.build_kmeans reproduce
+	$(UV) run --locked python -m backend.scripts.build_project2 reproduce
 
 data-package-runtime:
 	$(UV) run --locked python -m backend.scripts.build_data package-runtime
@@ -119,6 +119,7 @@ deploy-prepare:
 
 report-audit:
 	$(UV) run --locked python -m backend.scripts.verify_report
+	$(UV) run --locked python -m backend.scripts.verify_project2
 
 install:
 	$(MAKE) setup

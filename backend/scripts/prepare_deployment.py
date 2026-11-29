@@ -11,20 +11,20 @@ from backend.artifacts.models import ARTIFACT_MODELS
 from backend.artifacts.serialization import canonical_bytes, digest
 from backend.artifacts.validation import require
 from backend.repositories.artifacts import ArtifactRepository
-from backend.repositories.kmeans import DIRECTORY, KMeansRepository
+from backend.repositories.clustering import DIRECTORY, ClusteringRepository
 
 RUNTIME_MODULES = {
     "app": ("config", "main", "queries", "schemas", "services", "telemetry"),
     "analytics": ("metrics", "descriptive", "distributions", "comparisons", "interpretations"),
-    "artifacts": ("models", "kmeans_models", "serialization", "validation"),
-    "repositories": ("artifacts", "kmeans"),
+    "artifacts": ("models", "clustering_models", "serialization", "validation"),
+    "repositories": ("artifacts", "clustering"),
 }
 
 
 def prepare_deployment(config: Settings = settings) -> dict:
     project = config.project_root
     repository = ArtifactRepository(config=config)
-    clustering = KMeansRepository(config.processed_data_dir, config)
+    clustering = ClusteringRepository(config.processed_data_dir, config)
     frontend = project / "frontend/dist"
     require((frontend / "index.html").is_file(), "Execute make web-build antes de empacotar.")
     destination = project / ".deployment"
@@ -75,7 +75,7 @@ def prepare_deployment(config: Settings = settings) -> dict:
         shutil.copyfile(
             config.processed_data_dir / DIRECTORY / "current.json", clustering_root / "current.json"
         )
-        KMeansRepository(data, config)
+        ClusteringRepository(data, config)
         files = {
             str(path.relative_to(stage)): digest(path.read_bytes())
             for path in sorted(stage.rglob("*"))
