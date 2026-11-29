@@ -13,7 +13,7 @@ from backend.app.config import Settings, settings
 from backend.artifacts.build import build_dataset
 from backend.artifacts.serialization import ArtifactError, digest
 from backend.repositories.artifacts import ArtifactRepository
-from backend.scripts.build_kmeans import publish
+from backend.scripts.build_project2 import publish
 from backend.scripts.prepare_deployment import prepare_deployment
 
 pytestmark = pytest.mark.api
@@ -116,7 +116,36 @@ def test_spa_fallback_keeps_api_404_and_static_asset_semantics(source, monkeypat
         assert response.status_code == 404 and response.json()["error"]["code"] == "not_found"
         paths = json.loads(client.get("/openapi.json").text)["paths"]
         assert sum(path.startswith("/api/v1/") for path in paths) == 10
-        assert client.get("/api/projeto-2/v1/kmeans").json()["configuration"]["k"] == 2
+        assert (
+            client.get("/api/projeto-2/v1/clustering?scope=focus&algorithm=kmeans").json()[
+                "configuration"
+            ]["k"]
+            == 2
+        )
+        assert (
+            len(
+                client.get(
+                    "/api/projeto-2/v1/clustering?scope=league&algorithm=hierarchical"
+                ).json()["observations"]
+            )
+            == 30
+        )
+        assert (
+            len(
+                client.get("/api/projeto-2/v1/comparison?scope=league").json()["summary"][
+                    "algorithms"
+                ]
+            )
+            == 5
+        )
+        for route in (
+            "/projeto-2",
+            "/projeto-2/liga",
+            "/projeto-2/comparacao",
+            "/projeto-2/teoria",
+        ):
+            spa = client.get(route, headers={"Accept": "text/html"})
+            assert spa.status_code == 200 and "QuadraScope SPA" in spa.text
 
 
 def test_telemetry_preserves_unavailable_artifacts_and_validation_errors(source, monkeypatch):
@@ -133,7 +162,9 @@ def test_telemetry_preserves_unavailable_artifacts_and_validation_errors(source,
         assert unavailable.json()["error"]["code"] == "artifacts_unavailable"
         assert unavailable.headers["x-quadrascope-first-request"] == "1"
         assert "qs_startup;dur=" in unavailable.headers["server-timing"]
-        assert client.get("/api/projeto-2/v1/kmeans").status_code == 503
+        assert client.get("/api/projeto-2/v1/meta").status_code == 503
+        assert client.get("/api/projeto-2/v1/clustering").status_code == 503
+        assert client.get("/api/projeto-2/v1/comparison").status_code == 503
         invalid = client.get("/api/v1/health?a=1&a=2")
         assert invalid.status_code == 422
         assert invalid.headers["x-quadrascope-first-request"] == "0"

@@ -15,7 +15,7 @@ from backend.app.main import create_app
 from backend.artifacts.build import build_dataset
 from backend.artifacts.serialization import canonical_bytes
 from backend.repositories.artifacts import ArtifactRepository
-from backend.scripts.build_kmeans import publish
+from backend.scripts.build_project2 import publish
 
 pytestmark = pytest.mark.api
 PREFIX = "/api/v1"
@@ -49,40 +49,94 @@ def get(client, path, params=None, status=200):
     return response.json()
 
 
-def test_kmeans_matches_joint_observations_and_http_contract(dataset, client):
-    path = "/api/projeto-2/v1/kmeans"
-    assert client.get(path).status_code == 503
+def test_project2_endpoints_cover_both_scopes_five_algorithms_and_http_contract(dataset, client):
+    meta_path = "/api/projeto-2/v1/meta"
+    cluster_path = "/api/projeto-2/v1/clustering"
+    comparison_path = "/api/projeto-2/v1/comparison"
+    assert client.get(meta_path).status_code == 503
+    assert client.get(cluster_path).status_code == 503
+    assert client.get(comparison_path).status_code == 503
+    # Isolamento: falha do Projeto 2 nunca derruba o Projeto 1.
     assert client.get(f"{PREFIX}/health").status_code == 200
     publish(dataset)
 
     with TestClient(create_app(dataset)) as current:
-        for k in (2, 3, 4):
-            response = current.get(path, params={"k": k})
-            assert response.status_code == 200
-            result = response.json()
-            config = result["configuration"]
-            games = result["games"]
-            labels = np.array(config["assignments"])
-            assert len(games) == len(labels) == 149
-            assert sum(row["size"] for row in config["profiles"][ATL]) == 75
-            assert sum(row["size"] for row in config["profiles"][HOU]) == 74
-            assert config["k"] == k and len(config["clusters"]) == k
-            matrix = np.array(
-                [[row["values"][code] for code in result["metrics"]] for row in games]
+        meta_resp = current.get(meta_path)
+        assert meta_resp.status_code == 200
+        manifest = meta_resp.json()
+        assert set(manifest["scopes"]) == {"focus", "league"}
+        assert (
+            current.get(meta_path, headers={"If-None-Match": meta_resp.headers["etag"]}).status_code
+            == 304
+        )
+
+        for scope, expected_n in (("focus", 149), ("league", 30)):
+            comp_resp = current.get(comparison_path, params={"scope": scope})
+            assert comp_resp.status_code == 200
+            comp = comp_resp.json()
+            assert comp["summary"]["observation_count"] == expected_n
+            assert len(comp["summary"]["algorithms"]) == 5
+            assert len(comp["summary"]["agreement_matrix"]) == 25
+            assert (
+                current.get(
+                    comparison_path,
+                    params={"scope": scope},
+                    headers={"If-None-Match": comp_resp.headers["etag"]},
+                ).status_code
+                == 304
             )
-            scaled = (matrix - matrix.mean(axis=0)) / matrix.std(axis=0)
-            assert config["silhouette"] == pytest.approx(silhouette_score(scaled, labels))
-            assert config["inertia"] == pytest.approx(
-                sum(
-                    ((group - group.mean(axis=0)) ** 2).sum()
-                    for group in (scaled[labels == label] for label in range(1, k + 1))
+
+            for algo in ("kmeans", "hierarchical", "dbscan", "gmm", "spectral"):
+                response = current.get(cluster_path, params={"scope": scope, "algorithm": algo})
+                assert response.status_code == 200
+                result = response.json()
+                assert len(result["observations"]) == expected_n
+                cfg = result["configuration"]
+                assert cfg["config_id"] == result["recommended_config"]
+                if scope == "focus":
+                    assert sum(row["size"] for row in cfg["profiles"][ATL]) == 75
+                    assert sum(row["size"] for row in cfg["profiles"][HOU]) == 74
+                else:
+                    assert cfg["monthly_cluster_series"] is not None
+                assert (
+                    current.get(
+                        cluster_path,
+                        params={"scope": scope, "algorithm": algo},
+                        headers={"If-None-Match": response.headers["etag"]},
+                    ).status_code
+                    == 304
                 )
-            )
-            cached = current.get(
-                path, params={"k": k}, headers={"If-None-Match": response.headers["etag"]}
-            )
-            assert cached.status_code == 304
-        assert current.get(path, params={"k": 5}).status_code == 422
+
+        # Verifica silhueta explicitamente igual ao cálculo independente no K-Means focus K=3
+        km3 = current.get(
+            cluster_path, params={"scope": "focus", "algorithm": "kmeans", "config": "3"}
+        ).json()
+        obs = km3["observations"]
+        labels = np.array(km3["configuration"]["assignments"])
+        matrix = np.array([[row["values"][code] for code in km3["metrics"]] for row in obs])
+        scaled = (matrix - matrix.mean(axis=0)) / matrix.std(axis=0)
+        assert km3["configuration"]["silhouette"] == pytest.approx(silhouette_score(scaled, labels))
+
+        # Verifica silhueta indefinida no DBSCAN quando forma apenas 1 cluster
+        db_undef = current.get(
+            cluster_path,
+            params={"scope": "focus", "algorithm": "dbscan", "config": "eps2.0_ms5"},
+        ).json()
+        assert db_undef["configuration"]["silhouette"] is None
+        assert db_undef["configuration"]["silhouette_scope"] == "undefined"
+
+        # Consultas inválidas retornam 422 estruturado
+        assert (
+            current.get(
+                cluster_path, params={"scope": "focus", "algorithm": "kmeans", "config": "5"}
+            ).status_code
+            == 422
+        )
+        assert (
+            current.get(cluster_path, params={"scope": "focus", "algorithm": "unknown"}).status_code
+            == 422
+        )
+        assert current.get(comparison_path, params={"scope": "invalid"}).status_code == 422
 
 
 def test_metadata_dictionary_and_primary_vs_context_teams(client):
@@ -364,7 +418,11 @@ def test_openapi_matches_versioned_export_and_documents_errors_without_startup()
     exported = settings.project_root / "docs/api/openapi.json"
     assert exported.read_bytes() == canonical_bytes(schema)
     assert sum(path.startswith("/api/v1/") for path in schema["paths"]) == 10
-    assert "/api/projeto-2/v1/kmeans" in schema["paths"]
+    assert {
+        "/api/projeto-2/v1/meta",
+        "/api/projeto-2/v1/clustering",
+        "/api/projeto-2/v1/comparison",
+    } <= set(schema["paths"])
     assert all("requestBody" not in route["get"] for route in schema["paths"].values())
     for path in schema["paths"].values():
         assert set(path["get"]["responses"]) >= {"200", "304", "404", "422", "503"}
