@@ -2,7 +2,7 @@
 
 Relatório web interativo de análise de dados da NBA, desenvolvido para o Projeto 1 de Laboratório de Ciência de Dados — UFAPE, 2026.2. O foco do grupo é **Atlanta Hawks × Houston Rockets**, nas variáveis PTS, REB, AST, STL, BLK, PF e FG3M.
 
-A área **Projeto 2**, em `/projeto-2`, apresenta a Parte 1 do relatório de agrupamento com K-Means para Atlanta e Houston. [Como executar e interpretar a Parte 1](docs/development/project-2-kmeans.md)
+A área **Projeto 2**, em `/projeto-2`, apresenta o relatório completo de agrupamento (Partes 1, 2 e 3: K-Means, Hierarchical Ward, DBSCAN, GMM e Spectral Clustering para Atlanta/Houston e para os 30 times da NBA, com comparação de métodos em `/projeto-2/comparacao` e teoria matemática em `/projeto-2/teoria`). [Guia completo do Projeto 2](docs/development/project-2-kmeans.md)
 
 **Estado atual:** relatório de Atlanta/Houston publicado em https://quadrascope.vercel.app, com as correções da etapa 10. P11.01–P11.09 concluídos: reprodução, CI e pacote preparados; P11.10 e a submissão no Classroom dependem do grupo. A stack **FastAPI + React** foi confirmada pelo grupo. [Relatório e limites](docs/development/report.md), [entrega e recuperação da hospedagem](docs/development/delivery.md).
 

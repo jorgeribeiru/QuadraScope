@@ -125,18 +125,30 @@ jobs:
             assert.equal(health.status, "ready");
             assert.equal(health.release_id, expected.release_id);
           '
-          vercel curl '/api/projeto-2/v1/kmeans?k=2' --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
-            -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-kmeans.json"
+          vercel curl '/api/projeto-2/v1/meta' --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
+            -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-p2-meta.json"
+          vercel curl '/api/projeto-2/v1/clustering?scope=focus&algorithm=kmeans&config=2' --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
+            -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-p2-focus.json"
+          vercel curl '/api/projeto-2/v1/clustering?scope=league&algorithm=hierarchical' --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
+            -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-p2-league.json"
+          vercel curl '/api/projeto-2/v1/comparison?scope=league' --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
+            -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-p2-comp.json"
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
             import assert from "node:assert/strict";
-            const result = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/candidate-kmeans.json`));
             const expected = JSON.parse(readFileSync("data/processed/projeto-2/current.json"));
-            assert.equal(result.manifest.release_id, expected.release_id);
-            assert.equal(result.configuration.k, 2);
-            assert.equal(result.games.length, 149);
+            const meta = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/candidate-p2-meta.json`));
+            const focus = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/candidate-p2-focus.json`));
+            const league = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/candidate-p2-league.json`));
+            const comp = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/candidate-p2-comp.json`));
+            assert.equal(meta.release_id, expected.release_id);
+            assert.equal(focus.manifest.release_id, expected.release_id);
+            assert.equal(focus.configuration.k, 2);
+            assert.equal(focus.observations.length, 149);
+            assert.equal(league.observations.length, 30);
+            assert.equal(comp.summary.algorithms.length, 5);
           '
-          for route in / /comparar /projeto-2; do
+          for route in / /comparar /projeto-2 /projeto-2/liga /projeto-2/comparacao /projeto-2/teoria; do
             vercel curl "$route" --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
               -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-page.html"
             node --input-type=module -e '

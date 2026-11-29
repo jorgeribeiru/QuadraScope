@@ -1,6 +1,6 @@
 # Plano de implementação do Projeto 2
 
-O Projeto 2 amplia o QuadraScope com um relatório interativo de agrupamento, seguindo o enunciado do Projeto 2 de Laboratório de Ciência de Dados da UFAPE (2026.2). Os dois relatórios farão parte da mesma aplicação. Este documento registra o plano aprovado. As rotas e funcionalidades do Projeto 2 descritas aqui são previstas.
+O Projeto 2 amplia o QuadraScope com um relatório interativo de agrupamento, seguindo o enunciado do Projeto 2 de Laboratório de Ciência de Dados da UFAPE (2026.2). Os dois relatórios fazem parte da mesma aplicação. Este documento registra o plano aprovado e implementado na branch `projeto-2`.
 
 ## Escopo e unidade de análise
 
