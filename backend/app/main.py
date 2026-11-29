@@ -23,8 +23,16 @@ from backend.app.queries import (
     NoQuery,
 )
 from backend.app.services import AnalysisService
+from backend.artifacts.clustering_models import (
+    ClusteringQuery,
+    ClusteringResponse,
+    ProjectTwoComparisonQuery,
+    ProjectTwoComparisonResponse,
+    ProjectTwoManifest,
+)
 from backend.artifacts.serialization import ArtifactError, canonical_bytes, digest
 from backend.repositories.artifacts import ArtifactRepository
+from backend.repositories.clustering import ClusteringRepository
 
 logger = logging.getLogger(__name__)
 ERRORS = {code: {"model": schemas.ErrorResponse} for code in (404, 422, 503)}
@@ -50,6 +58,16 @@ def service(request: Request) -> AnalysisService:
 
 
 Service = Annotated[AnalysisService, Depends(service)]
+
+
+def clustering_repository(request: Request) -> ClusteringRepository:
+    repository = request.app.state.clustering
+    if repository is None:
+        raise HTTPException(503, "Resultados do Projeto 2 indisponíveis.")
+    return repository
+
+
+ClusteringData = Annotated[ClusteringRepository, Depends(clustering_repository)]
 
 
 def ensure_team(team, analysis):
@@ -87,13 +105,19 @@ def create_app(config: Settings = settings, artifact_root: Path | None = None) -
     @asynccontextmanager
     async def lifespan(application):
         application.state.analysis = None
+        application.state.clustering = None
         try:
             repository = ArtifactRepository(configured_root, config)
             application.state.analysis = AnalysisService(repository, config)
         except (ArtifactError, OSError) as error:
             logger.error("Não foi possível carregar os artefatos: %s", error)
+        try:
+            application.state.clustering = ClusteringRepository(configured_root, config)
+        except (ArtifactError, OSError) as error:
+            logger.warning("Não foi possível carregar o agrupamento: %s", error)
         yield
         application.state.analysis = None
+        application.state.clustering = None
 
     application = FastAPI(
         title="QuadraScope API",
@@ -302,6 +326,38 @@ def create_app(config: Settings = settings, artifact_root: Path | None = None) -
         )
 
     application.include_router(router)
+
+    project_two = APIRouter(
+        prefix="/api/projeto-2/v1",
+        tags=["Projeto 2"],
+        responses={**ERRORS, 304: {"description": "Conteúdo não modificado"}},
+    )
+
+    @project_two.get("/meta", response_model=ProjectTwoManifest)
+    def project_two_meta(
+        request: Request, repository: ClusteringData, query: Annotated[NoQuery, Query()]
+    ):
+        return respond(request, ProjectTwoManifest, repository.manifest)
+
+    @project_two.get("/clustering", response_model=ClusteringResponse)
+    def project_two_clustering(
+        request: Request, repository: ClusteringData, query: Annotated[ClusteringQuery, Query()]
+    ):
+        try:
+            payload = repository.clustering(query.scope, query.algorithm, query.config)
+        except KeyError as error:
+            raise HTTPException(422, str(error).strip("'\"")) from error
+        return respond(request, ClusteringResponse, payload)
+
+    @project_two.get("/comparison", response_model=ProjectTwoComparisonResponse)
+    def project_two_comparison(
+        request: Request,
+        repository: ClusteringData,
+        query: Annotated[ProjectTwoComparisonQuery, Query()],
+    ):
+        return respond(request, ProjectTwoComparisonResponse, repository.comparison(query.scope))
+
+    application.include_router(project_two)
     return application
 
 

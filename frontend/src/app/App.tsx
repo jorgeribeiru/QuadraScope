@@ -1,5 +1,13 @@
-import { useEffect } from 'react'
-import { Route, Routes, Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import {
+  Route,
+  Routes,
+  Link,
+  Navigate,
+  matchPath,
+  useLocation,
+  useSearchParams,
+} from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Layout } from '@/components/Layout'
 import { ErrorState, Loading, Warning } from '@/components/States'
@@ -8,10 +16,19 @@ import { discardPreviousReleases, metaOptions } from '@/lib/queries'
 import { Anomalies, Comparison, DataPage, Overview, TeamProfile } from '@/features/Reports'
 import { Guide } from '@/features/Guide'
 
+const ProjectTwoRoutes = lazy(() =>
+  import('@/features/project-two/ProjectTwoRoutes').then((module) => ({
+    default: module.ProjectTwoRoutes,
+  })),
+)
+
 export function App() {
   const location = useLocation()
+  const isProjectTwo = Boolean(
+    matchPath('/projeto-2', location.pathname) || matchPath('/projeto-2/*', location.pathname),
+  )
   const isGuide = location.pathname.replace(/\/+$/, '') === '/guia'
-  const meta = useQuery({ ...metaOptions, enabled: !isGuide })
+  const meta = useQuery({ ...metaOptions, enabled: !isGuide && !isProjectTwo })
   const client = useQueryClient()
   const [params] = useSearchParams()
   const filtersEnabled = supportsFilters(location.pathname)
@@ -20,12 +37,16 @@ export function App() {
   useEffect(() => {
     if (release) void discardPreviousReleases(client, release)
   }, [client, release])
-  if (!filtersEnabled && location.search) {
+  if (!isProjectTwo && !filtersEnabled && location.search) {
     return <Navigate to={{ pathname: location.pathname, hash: location.hash }} replace />
   }
   return (
-    <Layout>
-      {isGuide ? (
+    <Layout project={isProjectTwo ? 2 : 1}>
+      {isProjectTwo ? (
+        <Suspense fallback={<Loading />}>
+          <ProjectTwoRoutes />
+        </Suspense>
+      ) : isGuide ? (
         <Guide />
       ) : selection.issues.length > 0 ? (
         <Warning>

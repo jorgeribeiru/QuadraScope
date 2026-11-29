@@ -5,6 +5,10 @@ import {
   BookOpen,
   ChevronRight,
   Database,
+  GitCompareArrows,
+  Globe,
+  GraduationCap,
+  Layers,
   LayoutDashboard,
   PanelLeftClose,
   ScanLine,
@@ -25,6 +29,36 @@ const navigation = [
   { to: '/fora-da-curva', label: 'Fora da curva', Icon: ScanLine },
   { to: '/dados', label: 'Dados e métodos', Icon: Database },
 ]
+const projectTwoNavigation = [
+  {
+    to: '/projeto-2',
+    label: 'Atlanta e Houston',
+    heading: 'Partes 1 e 2 · Atlanta e Houston',
+    eyebrow: 'PROJETO 2 · CLUSTERING EM 149 PARTIDAS',
+    Icon: Layers,
+  },
+  {
+    to: '/projeto-2/liga',
+    label: 'Liga (30 times)',
+    heading: 'Parte 3 · Liga completa (30 times)',
+    eyebrow: 'PROJETO 2 · PERFIS DAS 30 FRANQUIAS DA NBA',
+    Icon: Globe,
+  },
+  {
+    to: '/projeto-2/comparacao',
+    label: 'Comparação',
+    heading: 'Comparação dos 5 algoritmos',
+    eyebrow: 'PROJETO 2 · TOMADA DE DECISÃO',
+    Icon: GitCompareArrows,
+  },
+  {
+    to: '/projeto-2/teoria',
+    label: 'Teoria',
+    heading: 'Teoria e matemática dos algoritmos',
+    eyebrow: 'PROJETO 2 · FUNDAMENTOS TEÓRICOS',
+    Icon: GraduationCap,
+  },
+]
 const mobileQuery = '(max-width: 700px)'
 function subscribeToViewport(callback: () => void) {
   const media = window.matchMedia(mobileQuery)
@@ -38,8 +72,9 @@ function serverSnapshot() {
   return false
 }
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children, project }: { children: React.ReactNode; project: 1 | 2 }) {
   const location = useLocation()
+  const isProjectTwo = project === 2
   const [menuOpen, setMenuOpen] = useState(false)
   const mobile = useSyncExternalStore(subscribeToViewport, mobileSnapshot, serverSnapshot)
   const mobileMenuOpen = mobile && menuOpen
@@ -61,10 +96,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
       setMenuOpen(false)
     }
   }
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/'
   const active = navigation.find((item) =>
     item.to === '/'
-      ? location.pathname === '/'
-      : location.pathname.startsWith(item.to.split('/').slice(0, 2).join('/')),
+      ? normalizedPath === '/'
+      : normalizedPath.startsWith(item.to.split('/').slice(0, 2).join('/')),
+  )
+  const activeProjectTwo = projectTwoNavigation.find((item) =>
+    item.to === '/projeto-2' ? normalizedPath === '/projeto-2' : normalizedPath === item.to,
   )
   return (
     <div
@@ -95,40 +134,86 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <span className="live-dot" />
           NBA · 2025–26<span className="season-phase">Temporada regular</span>
         </div>
-        <p className="nav-label">EXPLORAR</p>
-        <nav aria-label="Navegação principal">
-          {navigation.map(({ to, label, Icon }) => (
-            <Link
-              key={to}
-              to={selectionHref(to, location.search)}
-              aria-current={active?.to === to ? 'page' : undefined}
-              className={`nav-item ${active?.to === to ? 'active' : ''}`}
-              onClick={closeNavigation}
-            >
-              <Icon size={19} />
-              {label}
-              {active?.to === to && <ChevronRight size={15} />}
-            </Link>
-          ))}
+        <p id="projetos-label" className="nav-label">
+          PROJETOS
+        </p>
+        <nav className="project-navigation" aria-labelledby="projetos-label">
+          <Link
+            to={selectionHref('/', location.search)}
+            aria-current={project === 1 ? 'true' : undefined}
+            className="nav-item project-link"
+            onClick={closeNavigation}
+          >
+            <BarChart3 size={19} aria-hidden="true" />
+            Projeto 1
+          </Link>
+          <Link
+            to="/projeto-2"
+            aria-current={isProjectTwo ? 'true' : undefined}
+            className="nav-item project-link"
+            onClick={closeNavigation}
+          >
+            <Layers size={19} aria-hidden="true" />
+            Projeto 2
+          </Link>
         </nav>
-        <div className="sidebar-teams">
-          <p className="nav-label">EM FOCO</p>
-          {teams.map((team) => (
-            <Link
-              to={`/times/${team.id}`}
-              className="sidebar-team"
-              key={team.id}
-              onClick={closeNavigation}
-            >
-              <img className="team-logo" src={team.logo} alt="" width="32" height="32" />
-              <span>
-                {team.city}
-                <strong>{team.nickname}</strong>
-              </span>
-              <ArrowUpRight size={15} />
-            </Link>
-          ))}
-        </div>
+        {isProjectTwo ? (
+          <>
+            <p className="nav-label">PROJETO 2</p>
+            <nav aria-label="Navegação do Projeto 2">
+              {projectTwoNavigation.map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  aria-current={activeProjectTwo?.to === to ? 'page' : undefined}
+                  className={`nav-item ${activeProjectTwo?.to === to ? 'active' : ''}`}
+                  onClick={closeNavigation}
+                >
+                  <Icon size={19} />
+                  {label}
+                  {activeProjectTwo?.to === to && <ChevronRight size={15} />}
+                </Link>
+              ))}
+            </nav>
+          </>
+        ) : (
+          <>
+            <p className="nav-label">EXPLORAR</p>
+            <nav aria-label="Navegação principal">
+              {navigation.map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={selectionHref(to, location.search)}
+                  aria-current={active?.to === to ? 'page' : undefined}
+                  className={`nav-item ${active?.to === to ? 'active' : ''}`}
+                  onClick={closeNavigation}
+                >
+                  <Icon size={19} />
+                  {label}
+                  {active?.to === to && <ChevronRight size={15} />}
+                </Link>
+              ))}
+            </nav>
+            <div className="sidebar-teams">
+              <p className="nav-label">EM FOCO</p>
+              {teams.map((team) => (
+                <Link
+                  to={`/times/${team.id}`}
+                  className="sidebar-team"
+                  key={team.id}
+                  onClick={closeNavigation}
+                >
+                  <img className="team-logo" src={team.logo} alt="" width="32" height="32" />
+                  <span>
+                    {team.city}
+                    <strong>{team.nickname}</strong>
+                  </span>
+                  <ArrowUpRight size={15} />
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
         <div className="sidebar-footer">
           <BookOpen size={18} />
           <div>
@@ -151,24 +236,34 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </button>
             <span className="breadcrumb">RELATÓRIO NBA</span>
             <ChevronRight size={14} />
-            <span>{active?.label || 'Página'}</span>
+            <span>
+              {isProjectTwo
+                ? `Projeto 2 · ${activeProjectTwo?.label ?? 'Página'}`
+                : active?.label || 'Página'}
+            </span>
           </div>
-          <ReportSearch />
+          {!isProjectTwo && <ReportSearch />}
           <span className="topbar-status">
             <Activity size={15} />
-            Análise descritiva
+            {isProjectTwo ? 'Agrupamento' : 'Análise descritiva'}
           </span>
         </header>
         <main ref={mainRef} id="conteudo" tabIndex={-1} inert={mobileMenuOpen}>
           <div className="page-heading">
             <div>
-              <div className="eyebrow">ATLANTA HAWKS × HOUSTON ROCKETS</div>
+              <div className="eyebrow">
+                {isProjectTwo
+                  ? (activeProjectTwo?.eyebrow ?? 'PROJETO 2 · ANÁLISE DE AGRUPAMENTO')
+                  : 'ATLANTA HAWKS × HOUSTON ROCKETS'}
+              </div>
               <h1>
-                {active?.to === '/'
-                  ? 'O jogo, em perspectiva.'
-                  : active?.label || 'Página não encontrada'}
+                {isProjectTwo
+                  ? (activeProjectTwo?.heading ?? 'Projeto 2')
+                  : active?.to === '/'
+                    ? 'O jogo, em perspectiva.'
+                    : active?.label || 'Página não encontrada'}
               </h1>
-              <p>Projeto 1 · Laboratório de Ciência de Dados</p>
+              <p>{isProjectTwo ? 'Projeto 2 · ' : 'Projeto 1 · '}Laboratório de Ciência de Dados</p>
             </div>
             <span className="season-tag">
               2025<span>—</span>26
@@ -179,9 +274,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <SectionNavigation />
           <footer className="page-footer">
             <span>QuadraScope · Laboratório de Ciência de Dados · UFAPE</span>
-            <Link to="/dados#origem">
-              Sobre os dados <ArrowUpRight size={13} />
-            </Link>
+            {!isProjectTwo && (
+              <Link to="/dados#origem">
+                Sobre os dados <ArrowUpRight size={13} />
+              </Link>
+            )}
           </footer>
         </main>
       </div>

@@ -6,6 +6,14 @@ export const decimal = (value: number) =>
   new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
     value,
   )
+export const decimal4 = (value: number) =>
+  new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(
+    value,
+  )
+export const percent = (ratio: number) =>
+  `${new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    ratio * 100,
+  )}%`
 export function formatMeasure(measure: Measure): string {
   if (measure.value === null) return '—'
   if (Array.isArray(measure.value))
@@ -43,4 +51,13 @@ export const metricLabels = {
   BLK: 'Tocos',
   PF: 'Faltas',
   FG3M: 'Cestas de 3',
+} as const
+export const metricUnits = {
+  PTS: 'pontos/jogo',
+  REB: 'rebotes/jogo',
+  AST: 'assistências/jogo',
+  STL: 'roubos/jogo',
+  BLK: 'tocos/jogo',
+  PF: 'faltas/jogo',
+  FG3M: 'cestas/jogo',
 } as const

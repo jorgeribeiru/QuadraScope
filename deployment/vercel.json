@@ -6,6 +6,11 @@
     {"source": "/comparar", "destination": "/"},
     {"source": "/dados", "destination": "/"},
     {"source": "/fora-da-curva", "destination": "/"},
+    {"source": "/guia", "destination": "/"},
+    {"source": "/projeto-2", "destination": "/"},
+    {"source": "/projeto-2/comparacao", "destination": "/"},
+    {"source": "/projeto-2/liga", "destination": "/"},
+    {"source": "/projeto-2/teoria", "destination": "/"},
     {"source": "/times/:teamId", "destination": "/"}
   ]
 }

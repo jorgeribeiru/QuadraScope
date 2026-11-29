@@ -10,13 +10,20 @@ from backend.app.config import settings
 
 
 def prepare_delivery(project: Path = settings.project_root) -> dict:
-    names = (
-        subprocess.check_output(
+    deleted = set(
+        subprocess.check_output(["git", "ls-files", "--deleted", "-z"], cwd=project)
+        .decode()
+        .split("\0")
+    )
+    names = [
+        name
+        for name in subprocess.check_output(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=project
         )
         .decode()
         .split("\0")
-    )
+        if name not in deleted
+    ]
     files = {}
     payloads = {}
     for name in sorted(set(filter(None, names))):

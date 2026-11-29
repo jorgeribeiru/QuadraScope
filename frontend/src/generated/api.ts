@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/projeto-2/v1/clustering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Two Clustering */
+        get: operations["project_two_clustering_api_projeto_2_v1_clustering_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projeto-2/v1/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Two Comparison */
+        get: operations["project_two_comparison_api_projeto_2_v1_comparison_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projeto-2/v1/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Two Meta */
+        get: operations["project_two_meta_api_projeto_2_v1_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/anomalies": {
         parameters: {
             query?: never;
@@ -178,6 +229,94 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgreementCell */
+        AgreementCell: {
+            /**
+             * Algorithm A
+             * @enum {string}
+             */
+            algorithm_a: "kmeans" | "hierarchical" | "dbscan" | "gmm" | "spectral";
+            /**
+             * Algorithm B
+             * @enum {string}
+             */
+            algorithm_b: "kmeans" | "hierarchical" | "dbscan" | "gmm" | "spectral";
+            /** Ari */
+            ari?: number | null;
+            /** Coverage Ratio */
+            coverage_ratio: number;
+            /** Evaluated N */
+            evaluated_n: number;
+        };
+        /** AlgorithmComparisonRow */
+        AlgorithmComparisonRow: {
+            /**
+             * Algorithm
+             * @enum {string}
+             */
+            algorithm: "kmeans" | "hierarchical" | "dbscan" | "gmm" | "spectral";
+            /** Algorithm Name */
+            algorithm_name: string;
+            /** Cluster Sizes */
+            cluster_sizes: number[];
+            /** Clustered Count */
+            clustered_count: number;
+            /** Config Label */
+            config_label: string;
+            /** Coverage */
+            coverage: number;
+            /** Largest Cluster */
+            largest_cluster?: number | null;
+            /** N Clusters */
+            n_clusters: number;
+            /** Native Metric Label */
+            native_metric_label: string;
+            /** Native Metric Value */
+            native_metric_value?: number | null;
+            /** Noise Count */
+            noise_count: number;
+            /** Recommended Config */
+            recommended_config: string;
+            /** Seed Stability */
+            seed_stability: number;
+            /**
+             * Seed Stability Kind
+             * @enum {string}
+             */
+            seed_stability_kind: "stochastic_seeds" | "deterministic";
+            /** Silhouette */
+            silhouette?: number | null;
+            /**
+             * Silhouette Scope
+             * @enum {string}
+             */
+            silhouette_scope: "all_observations" | "clustered_non_noise" | "undefined";
+            /** Smallest Cluster */
+            smallest_cluster?: number | null;
+            /** Subsample Stability */
+            subsample_stability?: number | null;
+            /** Summary Note */
+            summary_note: string;
+        };
+        /** AlgorithmDiagnostics */
+        AlgorithmDiagnostics: {
+            /** Affinity */
+            affinity?: string | null;
+            /** Covariance Type */
+            covariance_type?: string | null;
+            /** Graph Connected */
+            graph_connected?: boolean | null;
+            /** K Distance Curves */
+            k_distance_curves?: {
+                [key: string]: number[];
+            } | null;
+            /** Linkage */
+            linkage?: string | null;
+            /** Merge Distances */
+            merge_distances?: components["schemas"]["MergeStep"][] | null;
+            /** N Neighbors */
+            n_neighbors?: number | null;
+        };
         /** Anomaly */
         Anomaly: {
             /** Clusters */
@@ -305,6 +444,13 @@ export interface components {
             /** Team Id */
             team_id: string;
         };
+        /** ArtifactChecksum */
+        ArtifactChecksum: {
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+        };
         /** BoxOutlier */
         BoxOutlier: {
             /**
@@ -395,6 +541,136 @@ export interface components {
             /** Value */
             value: number | number[] | null;
         };
+        /** ClusterDistribution */
+        ClusterDistribution: {
+            /** Box */
+            box: number[];
+            /** Cv */
+            cv?: number | null;
+            /** Histogram */
+            histogram: number[];
+            /** Iqr */
+            iqr: number;
+            /** Mean */
+            mean: number;
+            /** Outliers */
+            outliers: components["schemas"]["Outlier"][];
+            /** Std */
+            std?: number | null;
+        };
+        /** ClusterMonthlySeries */
+        ClusterMonthlySeries: {
+            /** Cluster Id */
+            cluster_id: number;
+            /** Is Noise */
+            is_noise: boolean;
+            /** Points */
+            points: components["schemas"]["MonthlySeriesPoint"][];
+        };
+        /** ClusterProfile */
+        ClusterProfile: {
+            /** Balance Distance */
+            balance_distance: number;
+            /** Highlight Tags */
+            highlight_tags: string[];
+            /** Id */
+            id: number;
+            /** Is Balanced */
+            is_balanced: boolean;
+            /** Is Noise */
+            is_noise: boolean;
+            /** Mean Posterior */
+            mean_posterior?: number | null;
+            /** Means */
+            means: {
+                [key: string]: number;
+            };
+            /** Name */
+            name: string;
+            /** Semantic Summary */
+            semantic_summary: string;
+            /** Semantic Title */
+            semantic_title: string;
+            /** Share */
+            share: number;
+            /** Size */
+            size: number;
+            /** Standardized Means */
+            standardized_means: {
+                [key: string]: number;
+            };
+        };
+        /** ClusterView */
+        ClusterView: {
+            /** Distributions */
+            distributions: {
+                [key: string]: components["schemas"]["ClusterDistribution"] | null;
+            };
+            /** Id */
+            id: number;
+            /** Is Noise */
+            is_noise: boolean;
+            /** Size */
+            size: number;
+        };
+        /** ClusteringResponse */
+        ClusteringResponse: {
+            /**
+             * Algorithm
+             * @enum {string}
+             */
+            algorithm: "kmeans" | "hierarchical" | "dbscan" | "gmm" | "spectral";
+            /** Algorithm Name */
+            algorithm_name: string;
+            /** Balance Limit */
+            balance_limit: number;
+            configuration: components["schemas"]["ConfigurationDetail"];
+            diagnostics: components["schemas"]["AlgorithmDiagnostics"];
+            /** Histogram Edges */
+            histogram_edges: {
+                [key: string]: number[];
+            };
+            manifest: components["schemas"]["ProjectTwoManifest"];
+            /** Metrics */
+            metrics: ("PTS" | "REB" | "AST" | "STL" | "BLK" | "PF" | "FG3M")[];
+            /** Observations */
+            observations: components["schemas"]["Observation"][];
+            /** Parameter Justifications */
+            parameter_justifications: components["schemas"]["ParameterNote"][];
+            /** Parameters */
+            parameters: {
+                [key: string]: string | number | boolean;
+            };
+            /**
+             * Period From
+             * Format: date
+             */
+            period_from: string;
+            /**
+             * Period To
+             * Format: date
+             */
+            period_to: string;
+            /** Recommendation Reason */
+            recommendation_reason: string;
+            /** Recommended Config */
+            recommended_config: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "focus" | "league";
+            /** Scores */
+            scores: components["schemas"]["ConfigScore"][];
+            /** Stability Seeds */
+            stability_seeds: number[];
+            /** Subsample Fraction */
+            subsample_fraction: number;
+            /** Subsample Runs */
+            subsample_runs: number;
+            /** Team Monthly Series */
+            team_monthly_series?: components["schemas"]["TeamMonthlySeries"][] | null;
+        };
         /** ColumnQuality */
         ColumnQuality: {
             /** Canonical */
@@ -435,6 +711,132 @@ export interface components {
             selected_summary: components["schemas"]["SummaryRow"][];
             /** Summary */
             summary: components["schemas"]["SummaryRow"][];
+        };
+        /** ConfigScore */
+        ConfigScore: {
+            /** Aic */
+            aic?: number | null;
+            /** Bic */
+            bic?: number | null;
+            /** Clustered Count */
+            clustered_count: number;
+            /** Config Id */
+            config_id: string;
+            /** Coverage */
+            coverage: number;
+            /** Eps */
+            eps?: number | null;
+            /** Inertia */
+            inertia?: number | null;
+            /** K */
+            k?: number | null;
+            /** Label */
+            label: string;
+            /** Largest Cluster */
+            largest_cluster?: number | null;
+            /** Mean Log Likelihood */
+            mean_log_likelihood?: number | null;
+            /** Mean Posterior */
+            mean_posterior?: number | null;
+            /** Min Samples */
+            min_samples?: number | null;
+            /** N Clusters */
+            n_clusters: number;
+            /** Noise Count */
+            noise_count: number;
+            /** Seed Stability */
+            seed_stability: number;
+            /**
+             * Seed Stability Kind
+             * @enum {string}
+             */
+            seed_stability_kind: "stochastic_seeds" | "deterministic";
+            /** Silhouette */
+            silhouette?: number | null;
+            /** Silhouette Reason */
+            silhouette_reason?: string | null;
+            /**
+             * Silhouette Scope
+             * @enum {string}
+             */
+            silhouette_scope: "all_observations" | "clustered_non_noise" | "undefined";
+            /** Smallest Cluster */
+            smallest_cluster?: number | null;
+            /** Subsample Stability */
+            subsample_stability?: number | null;
+        };
+        /** ConfigurationDetail */
+        ConfigurationDetail: {
+            /** Aic */
+            aic?: number | null;
+            /** Assignment Posteriors */
+            assignment_posteriors?: number[] | null;
+            /** Assignments */
+            assignments: number[];
+            /** Balanced Cluster Id */
+            balanced_cluster_id?: number | null;
+            /** Bic */
+            bic?: number | null;
+            /** Clustered Count */
+            clustered_count: number;
+            /** Clusters */
+            clusters: components["schemas"]["ClusterProfile"][];
+            /** Config Id */
+            config_id: string;
+            /** Coverage */
+            coverage: number;
+            /** Eps */
+            eps?: number | null;
+            /** Inertia */
+            inertia?: number | null;
+            /** K */
+            k?: number | null;
+            /** Label */
+            label: string;
+            /** Largest Cluster */
+            largest_cluster?: number | null;
+            /** Leaders */
+            leaders: {
+                [key: string]: number[];
+            };
+            /** Mean Log Likelihood */
+            mean_log_likelihood?: number | null;
+            /** Mean Posterior */
+            mean_posterior?: number | null;
+            /** Min Samples */
+            min_samples?: number | null;
+            /** Monthly Cluster Series */
+            monthly_cluster_series?: components["schemas"]["ClusterMonthlySeries"][] | null;
+            /** N Clusters */
+            n_clusters: number;
+            /** Nearest Balance Cluster Id */
+            nearest_balance_cluster_id?: number | null;
+            /** Noise Count */
+            noise_count: number;
+            /** Profiles */
+            profiles: {
+                [key: string]: components["schemas"]["ClusterView"][];
+            };
+            /** Seed Stability */
+            seed_stability: number;
+            /**
+             * Seed Stability Kind
+             * @enum {string}
+             */
+            seed_stability_kind: "stochastic_seeds" | "deterministic";
+            /** Silhouette */
+            silhouette?: number | null;
+            /** Silhouette Reason */
+            silhouette_reason?: string | null;
+            /**
+             * Silhouette Scope
+             * @enum {string}
+             */
+            silhouette_scope: "all_observations" | "clustered_non_noise" | "undefined";
+            /** Smallest Cluster */
+            smallest_cluster?: number | null;
+            /** Subsample Stability */
+            subsample_stability?: number | null;
         };
         /** Context */
         Context: {
@@ -800,6 +1202,15 @@ export interface components {
             /** Value */
             value: number | number[] | null;
         };
+        /** MergeStep */
+        MergeStep: {
+            /** Distance */
+            distance: number;
+            /** Resulting Clusters */
+            resulting_clusters: number;
+            /** Step */
+            step: number;
+        };
         /** MetaResponse */
         MetaResponse: {
             context: components["schemas"]["Context"];
@@ -815,6 +1226,55 @@ export interface components {
             };
             source: components["schemas"]["Source"];
         };
+        /** MonthlySeriesPoint */
+        MonthlySeriesPoint: {
+            /** Games Count */
+            games_count: number;
+            /** Label */
+            label: string;
+            /** Means */
+            means: {
+                [key: string]: number | null;
+            };
+            /** Month */
+            month: string;
+        };
+        /** Observation */
+        Observation: {
+            /** Game Date */
+            game_date?: string | null;
+            /** Game Id */
+            game_id?: string | null;
+            /** Games Count */
+            games_count: number;
+            /** Id */
+            id: string;
+            /** Matchup */
+            matchup?: string | null;
+            /** Period From */
+            period_from?: string | null;
+            /** Period To */
+            period_to?: string | null;
+            /** Team Abbr */
+            team_abbr: string;
+            /** Team Id */
+            team_id: string;
+            /** Team Name */
+            team_name: string;
+            /** Values */
+            values: {
+                [key: string]: number;
+            };
+        };
+        /** Outlier */
+        Outlier: {
+            /** Item Id */
+            item_id: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+        };
         /** OutlierAvailability */
         OutlierAvailability: {
             /** Count */
@@ -826,6 +1286,15 @@ export interface components {
              * @enum {string}
              */
             status: "not_evaluated" | "not_applicable";
+        };
+        /** ParameterNote */
+        ParameterNote: {
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Value */
+            value: string;
         };
         /** Period */
         Period: {
@@ -839,6 +1308,53 @@ export interface components {
              * Format: date
              */
             to: string;
+        };
+        /** PointsAssistsAnalysis */
+        PointsAssistsAnalysis: {
+            /** Interpretation */
+            interpretation: string;
+            /** Overall Pearson R */
+            overall_pearson_r?: number | null;
+            /** Overall Spearman Rho */
+            overall_spearman_rho?: number | null;
+            /** Team Rows */
+            team_rows: components["schemas"]["TeamPointsAssistsRow"][];
+        };
+        /** ProjectTwoComparisonResponse */
+        ProjectTwoComparisonResponse: {
+            manifest: components["schemas"]["ProjectTwoManifest"];
+            summary: components["schemas"]["ScopeSummary"];
+        };
+        /** ProjectTwoManifest */
+        ProjectTwoManifest: {
+            /**
+             * Analysis Version
+             * @constant
+             */
+            analysis_version: "2.0.0";
+            /** Artifacts */
+            artifacts: {
+                [key: string]: components["schemas"]["ArtifactChecksum"];
+            };
+            /** Dataset Sha256 */
+            dataset_sha256: string;
+            /** Dependencies */
+            dependencies: {
+                [key: string]: string;
+            };
+            /** Release Id */
+            release_id: string;
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: "2.0.0";
+            /** Scopes */
+            scopes: {
+                [key: string]: {
+                    [key: string]: string[];
+                };
+            };
         };
         /** Quality */
         Quality: {
@@ -925,6 +1441,25 @@ export interface components {
             /** Team Id */
             team_id: string;
         };
+        /** ReboundsPointsHighlight */
+        ReboundsPointsHighlight: {
+            /** Note */
+            note: string;
+            /** Points Mean */
+            points_mean: number;
+            /** Points Rank */
+            points_rank: number;
+            /** Rebounds Mean */
+            rebounds_mean: number;
+            /** Rebounds Rank */
+            rebounds_rank: number;
+            /** Team Abbr */
+            team_abbr: string;
+            /** Team Id */
+            team_id: string;
+            /** Team Name */
+            team_name: string;
+        };
         /** Reference */
         Reference: {
             /** N */
@@ -937,6 +1472,50 @@ export interface components {
             scope: "full_team_history_in_dataset";
             /** Team Id */
             team_id: string;
+        };
+        /** ScopeSummary */
+        ScopeSummary: {
+            /** Agreement Matrix */
+            agreement_matrix: components["schemas"]["AgreementCell"][];
+            /** Algorithms */
+            algorithms: components["schemas"]["AlgorithmComparisonRow"][];
+            /** Decision Summary */
+            decision_summary: string;
+            /** Focus Team Neighbors */
+            focus_team_neighbors?: {
+                [key: string]: components["schemas"]["SimilarTeamPair"][];
+            } | null;
+            /** Metrics */
+            metrics: ("PTS" | "REB" | "AST" | "STL" | "BLK" | "PF" | "FG3M")[];
+            /** Observation Count */
+            observation_count: number;
+            /**
+             * Period From
+             * Format: date
+             */
+            period_from: string;
+            /**
+             * Period To
+             * Format: date
+             */
+            period_to: string;
+            points_assists: components["schemas"]["PointsAssistsAnalysis"];
+            /** Rebounds Vs Points */
+            rebounds_vs_points: components["schemas"]["ReboundsPointsHighlight"][];
+            /**
+             * Recommended Algorithm
+             * @enum {string}
+             */
+            recommended_algorithm: "kmeans" | "hierarchical" | "dbscan" | "gmm" | "spectral";
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "focus" | "league";
+            /** Similar Team Pairs */
+            similar_team_pairs?: components["schemas"]["SimilarTeamPair"][] | null;
+            /** Team Count */
+            team_count: number;
         };
         /** Selection */
         Selection: {
@@ -954,6 +1533,23 @@ export interface components {
              * @enum {string}
              */
             venue: "all" | "home" | "away";
+        };
+        /** SimilarTeamPair */
+        SimilarTeamPair: {
+            /** Distance */
+            distance: number;
+            /** Team A Abbr */
+            team_a_abbr: string;
+            /** Team A Id */
+            team_a_id: string;
+            /** Team A Name */
+            team_a_name: string;
+            /** Team B Abbr */
+            team_b_abbr: string;
+            /** Team B Id */
+            team_b_id: string;
+            /** Team B Name */
+            team_b_name: string;
         };
         /** SkewClassification */
         SkewClassification: {
@@ -1049,6 +1645,36 @@ export interface components {
             /** Team Id */
             team_id: string;
         };
+        /** TeamMonthlySeries */
+        TeamMonthlySeries: {
+            /** Points */
+            points: components["schemas"]["MonthlySeriesPoint"][];
+            /** Team Abbr */
+            team_abbr: string;
+            /** Team Id */
+            team_id: string;
+            /** Team Name */
+            team_name: string;
+        };
+        /** TeamPointsAssistsRow */
+        TeamPointsAssistsRow: {
+            /** Assists Mean */
+            assists_mean: number;
+            /** Points Assists R */
+            points_assists_r?: number | null;
+            /** Points Mean */
+            points_mean: number;
+            /** Rebounds Mean */
+            rebounds_mean: number;
+            /** Size */
+            size: number;
+            /** Team Abbr */
+            team_abbr: string;
+            /** Team Id */
+            team_id: string;
+            /** Team Name */
+            team_name: string;
+        };
         /** TeamsResponse */
         TeamsResponse: {
             context: components["schemas"]["Context"];
@@ -1064,6 +1690,174 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    project_two_clustering_api_projeto_2_v1_clustering_get: {
+        parameters: {
+            query?: {
+                scope?: "focus" | "league";
+                algorithm?: "kmeans" | "hierarchical" | "dbscan" | "gmm" | "spectral";
+                config?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClusteringResponse"];
+                };
+            };
+            /** @description Conteúdo não modificado */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    project_two_comparison_api_projeto_2_v1_comparison_get: {
+        parameters: {
+            query?: {
+                scope?: "focus" | "league";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTwoComparisonResponse"];
+                };
+            };
+            /** @description Conteúdo não modificado */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    project_two_meta_api_projeto_2_v1_meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTwoManifest"];
+                };
+            };
+            /** @description Conteúdo não modificado */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     anomalies_api_v1_anomalies_get: {
         parameters: {
             query: {
