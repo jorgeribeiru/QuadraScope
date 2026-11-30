@@ -28,7 +28,13 @@ import {
   teams as focusTeams,
 } from '@/lib/format'
 import type { ClusteringResult, ProjectTwoComparison } from '@/lib/api'
-import { CLUSTER_COLORS, NOISE_COLOR, clusterColor, clusterName } from './helpers'
+import {
+  CLUSTER_COLORS,
+  NOISE_COLOR,
+  clusterColor,
+  clusterName,
+  monthlyClusterShares,
+} from './helpers'
 
 echarts.use([
   BarChart,
@@ -272,7 +278,9 @@ export function ClusteringProfileCharts({
   const legend = { top: 8, type: 'scroll' as const }
   const grid = { top: 68, left: 52, right: 26, bottom: 48, containLabel: true }
   const bounds = data.histogram_edges[metric]
-  const categories = bounds.slice(0, -1).map((_, idx) => `Faixa ${idx + 1}`)
+  const categories = bounds
+    .slice(0, -1)
+    .map((start, idx) => `${decimal(start)}–${decimal(bounds[idx + 1])}`)
   const validClusters = data.configuration.clusters.filter((cluster) => !cluster.is_noise)
   const allClusterNames = profiles.map((profile) => clusterName(profile.id))
 
@@ -287,6 +295,34 @@ export function ClusteringProfileCharts({
       data.metrics.map((code) => Math.abs(group.standardized_means[code])),
     ),
   )
+
+  const monthlyPanels = focusTeams.flatMap((team) => {
+    const teamObs = observations.filter((obs) => obs.team_id === team.id)
+    return teamObs.length
+      ? [
+          {
+            team,
+            rows: monthlyClusterShares(
+              teamObs,
+              profiles.map((p) => p.id),
+            ),
+          },
+        ]
+      : []
+  })
+  const monthlyNs = monthlyPanels.flatMap(({ rows }) => rows.map((row) => row.n))
+  const monthlyWeightNote = monthlyNs.length
+    ? ` Com n entre ${Math.min(...monthlyNs)} e ${Math.max(...monthlyNs)}, cada jogo pesa de ${Math.round(100 / Math.max(...monthlyNs))} a ${Math.round(100 / Math.min(...monthlyNs))} pontos percentuais.`
+    : ''
+  const monthlyNoiseNote = profiles.some((p) => p.is_noise)
+    ? ' Ruído do DBSCAN em linha pontilhada cinza.'
+    : ''
+  const monthLabel = (month: string) =>
+    month.endsWith('-11')
+      ? 'out–nov'
+      : new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+          .format(new Date(`${month}-01T00:00:00Z`))
+          .replace('.', '')
 
   const highlightedSeries =
     isLeague && highlightedTeam !== 'all'
@@ -388,6 +424,8 @@ export function ClusteringProfileCharts({
             {
               type: 'boxplot',
               name: 'Quartis e bigodes',
+              // ícone neutro na legenda: a cor de cada caixa já identifica o grupo no eixo X
+              itemStyle: { color: '#ffffff', borderColor: '#1b261a' },
               data: boxItems.map(({ profile, distribution }) => ({
                 value: distribution.box,
                 itemStyle: { borderColor: clusterColor(profile.id) },
@@ -442,14 +480,16 @@ export function ClusteringProfileCharts({
         description="Distribuição por oito faixas comuns da variável selecionada, segmentada por grupo. Os limites exatos das faixas constam na tabela expansível abaixo."
         option={{
           legend,
-          grid,
+          // bottom maior: rótulos girados a 45° ocupam ~50px abaixo do eixo, mais o título
+          grid: { ...grid, bottom: 76 },
           tooltip: { trigger: 'axis' },
           xAxis: {
             type: 'category',
             name: `Faixa (${metricUnit(metric)})`,
             nameLocation: 'middle',
-            nameGap: 34,
+            nameGap: 64,
             data: categories,
+            axisLabel: { interval: 0, rotate: 45, fontSize: 10 },
           },
           yAxis: { type: 'value', minInterval: 1, name: unitNoun },
           series: profiles.map(({ id, distributions }) => ({
@@ -507,32 +547,50 @@ export function ClusteringProfileCharts({
         />
       ) : (
         <Chart
-          title="Evolução das atribuições ao longo da temporada"
-          description="Sequência cronológica dos grupos atribuídos às partidas de cada equipe na configuração atual. Datas e valores individuais constam na tabela de partidas."
+          title="Evolução dos grupos ao longo da temporada"
+          description={`Percentual dos jogos de cada equipe atribuídos a cada grupo, mês a mês (outubro somado a novembro por ter poucos jogos; n = jogos no mês).${monthlyWeightNote}${monthlyNoiseNote}`}
+          height={66 + monthlyPanels.length * 230}
           option={{
             legend,
-            grid,
-            useUTC: true,
-            tooltip: { trigger: 'item' },
-            color: ['#ad4636', '#956019'],
-            xAxis: { type: 'time', name: 'Data da partida', nameLocation: 'middle', nameGap: 34 },
-            yAxis: { type: 'category', name: 'Grupo atribuído', data: allClusterNames },
-            series: focusTeams.flatMap((team) => {
-              const selected = observations.filter((obs) => obs.team_id === team.id)
-              return selected.length
-                ? [
-                    {
-                      type: 'line' as const,
-                      name: team.short,
-                      itemStyle: { color: team.className === 'atlanta' ? '#ad4636' : '#956019' },
-                      data: selected.map((obs) => ({
-                        name: `${obs.matchup} · ${obs.game_date ? formatDate(obs.game_date) : ''}`,
-                        value: [obs.game_date, clusterName(obs.group)],
-                      })),
-                    },
-                  ]
-                : []
-            }),
+            tooltip: {
+              trigger: 'axis',
+              valueFormatter: (value) => `${decimal(Number(value))}%`,
+            },
+            grid: monthlyPanels.map((_, idx) => ({
+              top: 66 + idx * 230,
+              height: 150,
+              left: 52,
+              right: 26,
+            })),
+            xAxis: monthlyPanels.map(({ rows }, idx) => ({
+              type: 'category' as const,
+              gridIndex: idx,
+              data: rows.map((row) => `${monthLabel(row.month)}\n(n=${row.n})`),
+              axisLabel: { interval: 0, fontSize: 10 },
+              ...(idx === monthlyPanels.length - 1
+                ? { name: 'Mês da temporada', nameLocation: 'middle' as const, nameGap: 40 }
+                : {}),
+            })),
+            yAxis: monthlyPanels.map(({ team }, idx) => ({
+              type: 'value' as const,
+              gridIndex: idx,
+              min: 0,
+              max: 100,
+              name: `${team.short} · % dos jogos`,
+              axisLabel: { formatter: '{value}%' },
+            })),
+            series: monthlyPanels.flatMap(({ rows }, idx) =>
+              profiles.map(({ id, is_noise }) => ({
+                type: 'line' as const,
+                name: clusterName(id),
+                xAxisIndex: idx,
+                yAxisIndex: idx,
+                symbolSize: 7,
+                itemStyle: { color: clusterColor(id) },
+                lineStyle: is_noise ? { type: 'dotted' as const, width: 2 } : { width: 2.5 },
+                data: rows.map((row) => row.shares[id]),
+              })),
+            ),
           }}
         />
       )}
@@ -547,7 +605,7 @@ export function ClusteringProfileCharts({
         option={{
           legend,
           grid,
-          tooltip: { trigger: 'axis' },
+          tooltip: { trigger: 'item' },
           xAxis: {
             type: 'category',
             name: 'Grupo',
@@ -556,17 +614,15 @@ export function ClusteringProfileCharts({
             data: allClusterNames,
           },
           yAxis: { type: 'value', minInterval: 1, name: unitNoun },
-          series: [
-            {
-              type: 'bar',
-              name: unitNoun,
-              barMaxWidth: 56,
-              data: profiles.map((profile) => ({
-                value: profile.size,
-                itemStyle: { color: clusterColor(profile.id) },
-              })),
-            },
-          ],
+          // uma série por grupo (empilhadas) para a legenda mostrar a cor de cada grupo
+          series: profiles.map((profile) => ({
+            type: 'bar' as const,
+            name: clusterName(profile.id),
+            stack: 'total',
+            barMaxWidth: 56,
+            itemStyle: { color: clusterColor(profile.id) },
+            data: profiles.map((other) => (other.id === profile.id ? profile.size : '-')),
+          })),
         }}
       />
     </div>
