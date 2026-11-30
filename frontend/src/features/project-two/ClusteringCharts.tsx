@@ -28,7 +28,13 @@ import {
   teams as focusTeams,
 } from '@/lib/format'
 import type { ClusteringResult, ProjectTwoComparison } from '@/lib/api'
-import { CLUSTER_COLORS, NOISE_COLOR, clusterColor, clusterName } from './helpers'
+import {
+  CLUSTER_COLORS,
+  NOISE_COLOR,
+  clusterColor,
+  clusterName,
+  monthlyClusterShares,
+} from './helpers'
 
 echarts.use([
   BarChart,
@@ -290,6 +296,27 @@ export function ClusteringProfileCharts({
     ),
   )
 
+  const monthlyPanels = focusTeams.flatMap((team) => {
+    const teamObs = observations.filter((obs) => obs.team_id === team.id)
+    return teamObs.length
+      ? [
+          {
+            team,
+            rows: monthlyClusterShares(
+              teamObs,
+              profiles.map((p) => p.id),
+            ),
+          },
+        ]
+      : []
+  })
+  const monthLabel = (month: string) =>
+    month.endsWith('-11')
+      ? 'out–nov'
+      : new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+          .format(new Date(`${month}-01T00:00:00Z`))
+          .replace('.', '')
+
   const highlightedSeries =
     isLeague && highlightedTeam !== 'all'
       ? data.team_monthly_series?.find((item) => item.team_id === highlightedTeam)
@@ -513,44 +540,50 @@ export function ClusteringProfileCharts({
         />
       ) : (
         <Chart
-          title="Evolução das atribuições ao longo da temporada"
-          description="Sequência cronológica dos grupos atribuídos às partidas de cada equipe na configuração atual. Datas e valores individuais constam na tabela de partidas."
+          title="Evolução dos grupos ao longo da temporada"
+          description="Percentual dos jogos de cada equipe atribuídos a cada grupo, mês a mês (outubro somado a novembro por ter poucos jogos; n = jogos no mês). Com n entre 10 e 21, cada jogo pesa de 5 a 10 pontos percentuais. Ruído do DBSCAN em linha tracejada cinza."
+          height={66 + monthlyPanels.length * 230}
           option={{
             legend,
-            grid,
-            useUTC: true,
-            tooltip: { trigger: 'item' },
-            color: ['#ad4636', '#956019'],
-            xAxis: {
-              type: 'time',
-              name: 'Data da partida',
-              nameLocation: 'middle',
-              nameGap: 34,
-              axisLabel: {
-                formatter: (value: number) =>
-                  new Intl.DateTimeFormat('pt-BR', {
-                    month: 'short',
-                    timeZone: 'UTC',
-                  }).format(value),
-              },
+            tooltip: {
+              trigger: 'axis',
+              valueFormatter: (value) => `${decimal(Number(value))}%`,
             },
-            yAxis: { type: 'category', name: 'Grupo atribuído', data: allClusterNames },
-            series: focusTeams.flatMap((team) => {
-              const selected = observations.filter((obs) => obs.team_id === team.id)
-              return selected.length
-                ? [
-                    {
-                      type: 'line' as const,
-                      name: team.short,
-                      itemStyle: { color: team.className === 'atlanta' ? '#ad4636' : '#956019' },
-                      data: selected.map((obs) => ({
-                        name: `${obs.matchup} · ${obs.game_date ? formatDate(obs.game_date) : ''}`,
-                        value: [obs.game_date, clusterName(obs.group)],
-                      })),
-                    },
-                  ]
-                : []
-            }),
+            grid: monthlyPanels.map((_, idx) => ({
+              top: 66 + idx * 230,
+              height: 150,
+              left: 52,
+              right: 26,
+            })),
+            xAxis: monthlyPanels.map(({ rows }, idx) => ({
+              type: 'category' as const,
+              gridIndex: idx,
+              data: rows.map((row) => `${monthLabel(row.month)}\n(n=${row.n})`),
+              axisLabel: { interval: 0, fontSize: 10 },
+              ...(idx === monthlyPanels.length - 1
+                ? { name: 'Mês da temporada', nameLocation: 'middle' as const, nameGap: 40 }
+                : {}),
+            })),
+            yAxis: monthlyPanels.map(({ team }, idx) => ({
+              type: 'value' as const,
+              gridIndex: idx,
+              min: 0,
+              max: 100,
+              name: `${team.short} · % dos jogos`,
+              axisLabel: { formatter: '{value}%' },
+            })),
+            series: monthlyPanels.flatMap(({ rows }, idx) =>
+              profiles.map(({ id, is_noise }) => ({
+                type: 'line' as const,
+                name: clusterName(id),
+                xAxisIndex: idx,
+                yAxisIndex: idx,
+                symbolSize: 7,
+                itemStyle: { color: clusterColor(id) },
+                lineStyle: is_noise ? { type: 'dashed' as const, width: 2 } : { width: 2.5 },
+                data: rows.map((row) => row.shares[id]),
+              })),
+            ),
           }}
         />
       )}
