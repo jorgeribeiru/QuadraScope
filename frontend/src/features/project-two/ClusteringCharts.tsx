@@ -446,15 +446,16 @@ export function ClusteringProfileCharts({
         description="Distribuição por oito faixas comuns da variável selecionada, segmentada por grupo. Os limites exatos das faixas constam na tabela expansível abaixo."
         option={{
           legend,
-          grid,
+          // bottom maior: rótulos girados a 45° ocupam ~50px abaixo do eixo, mais o título
+          grid: { ...grid, bottom: 76 },
           tooltip: { trigger: 'axis' },
           xAxis: {
             type: 'category',
             name: `Faixa (${metricUnit(metric)})`,
             nameLocation: 'middle',
-            nameGap: 52,
+            nameGap: 64,
             data: categories,
-            axisLabel: { interval: 0, rotate: 30, fontSize: 10 },
+            axisLabel: { interval: 0, rotate: 45, fontSize: 10 },
           },
           yAxis: { type: 'value', minInterval: 1, name: unitNoun },
           series: profiles.map(({ id, distributions }) => ({
@@ -564,7 +565,7 @@ export function ClusteringProfileCharts({
         option={{
           legend,
           grid,
-          tooltip: { trigger: 'axis' },
+          tooltip: { trigger: 'item' },
           xAxis: {
             type: 'category',
             name: 'Grupo',
