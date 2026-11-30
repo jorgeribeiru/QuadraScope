@@ -272,7 +272,9 @@ export function ClusteringProfileCharts({
   const legend = { top: 8, type: 'scroll' as const }
   const grid = { top: 68, left: 52, right: 26, bottom: 48, containLabel: true }
   const bounds = data.histogram_edges[metric]
-  const categories = bounds.slice(0, -1).map((_, idx) => `Faixa ${idx + 1}`)
+  const categories = bounds
+    .slice(0, -1)
+    .map((start, idx) => `${decimal(start)}–${decimal(bounds[idx + 1])}`)
   const validClusters = data.configuration.clusters.filter((cluster) => !cluster.is_noise)
   const allClusterNames = profiles.map((profile) => clusterName(profile.id))
 
@@ -388,6 +390,8 @@ export function ClusteringProfileCharts({
             {
               type: 'boxplot',
               name: 'Quartis e bigodes',
+              // ícone neutro na legenda: a cor de cada caixa já identifica o grupo no eixo X
+              itemStyle: { color: '#ffffff', borderColor: '#1b261a' },
               data: boxItems.map(({ profile, distribution }) => ({
                 value: distribution.box,
                 itemStyle: { borderColor: clusterColor(profile.id) },
@@ -448,8 +452,9 @@ export function ClusteringProfileCharts({
             type: 'category',
             name: `Faixa (${metricUnit(metric)})`,
             nameLocation: 'middle',
-            nameGap: 34,
+            nameGap: 52,
             data: categories,
+            axisLabel: { interval: 0, rotate: 30, fontSize: 10 },
           },
           yAxis: { type: 'value', minInterval: 1, name: unitNoun },
           series: profiles.map(({ id, distributions }) => ({
@@ -515,7 +520,19 @@ export function ClusteringProfileCharts({
             useUTC: true,
             tooltip: { trigger: 'item' },
             color: ['#ad4636', '#956019'],
-            xAxis: { type: 'time', name: 'Data da partida', nameLocation: 'middle', nameGap: 34 },
+            xAxis: {
+              type: 'time',
+              name: 'Data da partida',
+              nameLocation: 'middle',
+              nameGap: 34,
+              axisLabel: {
+                formatter: (value: number) =>
+                  new Intl.DateTimeFormat('pt-BR', {
+                    month: 'short',
+                    timeZone: 'UTC',
+                  }).format(value),
+              },
+            },
             yAxis: { type: 'category', name: 'Grupo atribuído', data: allClusterNames },
             series: focusTeams.flatMap((team) => {
               const selected = observations.filter((obs) => obs.team_id === team.id)
@@ -556,17 +573,15 @@ export function ClusteringProfileCharts({
             data: allClusterNames,
           },
           yAxis: { type: 'value', minInterval: 1, name: unitNoun },
-          series: [
-            {
-              type: 'bar',
-              name: unitNoun,
-              barMaxWidth: 56,
-              data: profiles.map((profile) => ({
-                value: profile.size,
-                itemStyle: { color: clusterColor(profile.id) },
-              })),
-            },
-          ],
+          // uma série por grupo (empilhadas) para a legenda mostrar a cor de cada grupo
+          series: profiles.map((profile) => ({
+            type: 'bar' as const,
+            name: clusterName(profile.id),
+            stack: 'total',
+            barMaxWidth: 56,
+            itemStyle: { color: clusterColor(profile.id) },
+            data: profiles.map((other) => (other.id === profile.id ? profile.size : '-')),
+          })),
         }}
       />
     </div>
