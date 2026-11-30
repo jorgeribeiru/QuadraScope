@@ -310,6 +310,13 @@ export function ClusteringProfileCharts({
         ]
       : []
   })
+  const monthlyNs = monthlyPanels.flatMap(({ rows }) => rows.map((row) => row.n))
+  const monthlyWeightNote = monthlyNs.length
+    ? ` Com n entre ${Math.min(...monthlyNs)} e ${Math.max(...monthlyNs)}, cada jogo pesa de ${Math.round(100 / Math.max(...monthlyNs))} a ${Math.round(100 / Math.min(...monthlyNs))} pontos percentuais.`
+    : ''
+  const monthlyNoiseNote = profiles.some((p) => p.is_noise)
+    ? ' Ruído do DBSCAN em linha pontilhada cinza.'
+    : ''
   const monthLabel = (month: string) =>
     month.endsWith('-11')
       ? 'out–nov'
@@ -541,7 +548,7 @@ export function ClusteringProfileCharts({
       ) : (
         <Chart
           title="Evolução dos grupos ao longo da temporada"
-          description="Percentual dos jogos de cada equipe atribuídos a cada grupo, mês a mês (outubro somado a novembro por ter poucos jogos; n = jogos no mês). Com n entre 10 e 21, cada jogo pesa de 5 a 10 pontos percentuais. Ruído do DBSCAN em linha tracejada cinza."
+          description={`Percentual dos jogos de cada equipe atribuídos a cada grupo, mês a mês (outubro somado a novembro por ter poucos jogos; n = jogos no mês).${monthlyWeightNote}${monthlyNoiseNote}`}
           height={66 + monthlyPanels.length * 230}
           option={{
             legend,
@@ -580,7 +587,7 @@ export function ClusteringProfileCharts({
                 yAxisIndex: idx,
                 symbolSize: 7,
                 itemStyle: { color: clusterColor(id) },
-                lineStyle: is_noise ? { type: 'dashed' as const, width: 2 } : { width: 2.5 },
+                lineStyle: is_noise ? { type: 'dotted' as const, width: 2 } : { width: 2.5 },
                 data: rows.map((row) => row.shares[id]),
               })),
             ),
