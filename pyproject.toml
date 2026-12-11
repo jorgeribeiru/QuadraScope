@@ -17,6 +17,7 @@ dependencies = [
 pipeline = [
     "pyarrow>=18",
     "scikit-learn>=1.5,<2",
+    "statsmodels>=0.15.0",
     "threadpoolctl>=3.5,<4",
 ]
 dev = [

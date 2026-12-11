@@ -2,6 +2,21 @@
 
 O Projeto 3 acrescenta ao QuadraScope um relatório de **seleção de variáveis para o próximo jogo**. A entrega mostra quais estatísticas históricas merecem ser consideradas para um alvo e uma equipe, como cada técnica chega à sua ordem e quais problemas afetam a seleção. O plano usa a contextualização, as figuras e os requisitos das páginas 2 a 5 do enunciado.
 
+## Executar e conferir a implementação
+
+Após `make install`, executar `make run` e abrir `http://127.0.0.1:5173/projeto-3`. A entrada **Projeto 3** na navegação leva ao mesmo relatório. Para reproduzir uma seleção específica, usar, por exemplo, `/projeto-3?time=1610612745&alvo=AST&tecnica=lasso&top=5`. As páginas de comparação, diagnósticos e metodologia preservam a seleção da URL.
+
+O build calcula os resultados em Python e publica um manifesto e um JSON por equipe e alvo. A consulta HTTP correspondente ao exemplo é `GET /api/projeto-3/v1/selection?team_id=1610612745&target=AST`. A tabela de diagnóstico identifica os pares de preditores com correlação absoluta de pelo menos 0,85 no treino. O relatório informa as datas dos três blocos de validação, o período de teste e a frequência de cada variável nos primeiros lugares. Empates na posição de corte podem ampliar o Top solicitado.
+
+| Verificação | Comando |
+| --- | --- |
+| Conferir integridade e contratos dos resultados publicados | `make data-validate` |
+| Reconstruir os históricos pelo CSV e conferir os rankings de Pearson dos 210 pares | `make report-audit` |
+| Refazer os ajustes e comparar a identidade do release | `make data-reproduce` |
+| Validar backend, interface e navegação | `make check`, `make web-check` e `make web-e2e` |
+
+Para demonstrar o relatório, selecionar Atlanta e pontos, consultar Pearson e abrir a metodologia. A média recente de desperdícios de posse (`TOV`) lidera com `r ≈ 0,246` nos 56 jogos de desenvolvimento. Nos 14 jogos de teste, a média recente de pontos teve erro absoluto médio de 12,16 pontos, contra 13,13 da floresta. Com Houston e o mesmo alvo, a associação líder tem `r ≈ 0,425` e a floresta obtém erro de 9,55 pontos, frente a 10,20 da média recente. Esses valores descrevem o recorte avaliado.
+
 ## Escopo e dados
 
 - Disponibilizar os 30 times da base e sete alvos numéricos (`PTS`, `REB`, `AST`, `STL`, `BLK`, `PF` e `FG3M`). `PTS` e `AST` são os exemplos do enunciado. Os demais seguem o catálogo adotado no QuadraScope. A tela abre com Atlanta e `PTS` para facilitar a avaliação.
@@ -51,7 +66,7 @@ Os conjuntos ordenados podem ter menos de dez candidatas, por exemplo quando o L
 | `/projeto-3/diagnosticos` | Inventário de candidatas e tabela de variáveis redundantes, inadequadas ou problemáticas, com evidência, decisão e consequência no conjunto final. Mostrar indisponibilidades, VIF antes/depois e estabilidade. |
 | `/projeto-3/metodologia` | Relatório técnico navegável com fórmulas, regras de ordenação, pré-processamento, escolhas matemáticas, resultados de validação, limites e exemplos reais de interpretação. |
 
-Na comparação, calcular o consenso pela média de posições relativas dos métodos de relevância escolhidos, com peso igual. Para um método que ordena `m > 1` candidatas, usar `(posição − 1)/(m − 1)` e ordenar pela menor média. Coeficientes zerados ou outras candidatas conhecidamente fora da seleção recebem o último escore no consenso. Dados indisponíveis recebem estado próprio e a candidata só entra no consenso se houver evidência em todos os métodos de relevância escolhidos. Mostrar a matriz de posições completa do recorte e a justificativa do consenso. O VIF pode participar da matriz e do diagnóstico de redundância, com seu significado próprio. Quando o usuário escolhe apenas um método de relevância, a tabela mostra sua ordem individual. Quando escolhe apenas VIF, mostra a ordem diagnóstica.
+Na comparação, calcular o consenso pela média de posições relativas dos métodos de relevância escolhidos, com peso igual. Para um método com `m > 1` candidatas que receberam posição, usar `(posição − 1)/(m − 1)` e ordenar pela menor média. Empates no consenso compartilham a posição em qualquer ordem de seleção das técnicas. Coeficientes zerados ou outras candidatas conhecidamente fora da seleção recebem o último escore no consenso. Dados indisponíveis recebem estado próprio e a candidata só entra no consenso se houver evidência em todos os métodos de relevância escolhidos. Mostrar a matriz de posições completa do recorte e a justificativa do consenso. O VIF pode participar da matriz como diagnóstico de redundância. Com técnicas de relevância selecionadas, a contagem de presenças no Top considera essas técnicas. Quando o usuário escolhe apenas um método de relevância, a tabela mostra sua ordem individual. Quando escolhe apenas VIF, mostra a ordem diagnóstica.
 
 Preservar time, alvo, quantidade e métodos na URL. Usar os componentes existentes de tabelas, estados, navegação por teclado e formatação. Usar gráficos de apoio para posições, estabilidade ou importância quando complementarem a tabela exigida.
 
@@ -59,7 +74,7 @@ Preservar time, alvo, quantidade e métodos na URL. Usar os componentes existent
 
 - **Python** · Usar o `games.json` validado como fonte, o registro de métricas, NumPy, SciPy e scikit-learn. Organizar montagem de features, diagnósticos e sete seletores em `backend/analytics/feature_selection/`. Usar statsmodels como dependência offline para a regressão múltipla e sua inferência.
 - **Artefatos** · Criar contratos Pydantic, repositório e script de build/validação/reprodução próprios. Pré-calcular por equipe e alvo e gravar resultados, posições completas, diagnósticos e manifesto com hash da fonte, metodologia, dependências, partições e sementes em `data/processed/projeto-3/`. Validar hashes e consistência antes da promoção atômica. Medir o tamanho do pacote e servir as consultas a partir desses resultados.
-- **FastAPI** · Publicar `GET /api/projeto-3/v1/meta` e `GET /api/projeto-3/v1/selection?team_id=...&target=...`. Entregar os rankings completos, diagnósticos e metadados do par selecionado. Top N e comparação são operações sobre as posições retornadas. Usar ETag, estados explícitos e isolamento de indisponibilidade por projeto. Regenerar OpenAPI e os tipos TypeScript com `make api-contracts`.
+- **FastAPI** · Publicar `GET /api/projeto-3/v1/meta` e `GET /api/projeto-3/v1/selection?team_id=...&target=...`. Entregar os rankings completos, diagnósticos e metadados do par selecionado. Top N e comparação são operações sobre as posições retornadas. Usar ETag, estados explícitos e isolamento de indisponibilidade por projeto. Cada resultado retorna o identificador do release para conferência com os metadados antes de armazenar a resposta no cache. Regenerar OpenAPI e os tipos TypeScript com `make api-contracts`.
 - **React** · Carregar as rotas do Projeto 3 sob demanda e preservar URLs e filtros dos dois projetos anteriores, com `/` como entrada para o Projeto 1. Usar TanStack Query com chaves por projeto, release, time e alvo. Garantir recarga de URLs diretas e a seleção independente dos relatórios.
 - **Entrega** · Integrar os artefatos a `make run`, build, validação, reprodução, auditoria, CI e empacotamento. Configurar os rewrites da SPA e checar o Projeto 3 na candidata de publicação junto aos Projetos 1 e 2. O runtime da API serve dados pré-calculados.
 

@@ -148,7 +148,24 @@ jobs:
             assert.equal(league.observations.length, 30);
             assert.equal(comp.summary.algorithms.length, 5);
           '
-          for route in / /comparar /projeto-2 /projeto-2/liga /projeto-2/comparacao /projeto-2/teoria; do
+          vercel curl '/api/projeto-3/v1/meta' --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
+            -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-p3-meta.json"
+          vercel curl '/api/projeto-3/v1/selection?team_id=1610612737&target=PTS' --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
+            -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-p3.json"
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import assert from "node:assert/strict";
+            const report = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/candidate-p3.json"));
+            const meta = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/candidate-p3-meta.json"));
+            const expected = JSON.parse(readFileSync("data/processed/projeto-3/current.json"));
+            assert.equal(meta.release_id, expected.release_id);
+            assert.equal(report.release_id, expected.release_id);
+            assert.equal(Object.keys(meta.teams).length, 30);
+            assert.equal(report.team_id, "1610612737");
+            assert.equal(report.target, "PTS");
+            assert.equal(Object.keys(report.rankings).length, 7);
+          '
+          for route in /projeto-3 /projeto-3/comparacao /projeto-3/diagnosticos /projeto-3/metodologia / /comparar /projeto-2 /projeto-2/liga /projeto-2/comparacao /projeto-2/teoria; do
             vercel curl "$route" --deployment "$DEPLOYMENT_URL" --scope projetos-do-jorge \
               -- --fail --silent --show-error --max-time 60 --output "$RUNNER_TEMP/candidate-page.html"
             node --input-type=module -e '

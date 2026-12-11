@@ -11,6 +11,8 @@
     {"source": "/projeto-2/comparacao", "destination": "/"},
     {"source": "/projeto-2/liga", "destination": "/"},
     {"source": "/projeto-2/teoria", "destination": "/"},
+    {"source": "/projeto-3", "destination": "/"},
+    {"source": "/projeto-3/:path*", "destination": "/"},
     {"source": "/times/:teamId", "destination": "/"}
   ]
 }

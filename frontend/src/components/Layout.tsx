@@ -59,6 +59,36 @@ const projectTwoNavigation = [
     Icon: GraduationCap,
   },
 ]
+const projectThreeNavigation = [
+  {
+    to: '/projeto-3',
+    label: 'Ranking individual',
+    heading: 'Seleção de variáveis',
+    eyebrow: 'PROJETO 3 · PRÓXIMO JOGO',
+    Icon: BarChart3,
+  },
+  {
+    to: '/projeto-3/comparacao',
+    label: 'Ranking híbrido',
+    heading: 'Comparação dos métodos',
+    eyebrow: 'PROJETO 3 · RANKINGS',
+    Icon: GitCompareArrows,
+  },
+  {
+    to: '/projeto-3/diagnosticos',
+    label: 'Diagnósticos',
+    heading: 'Diagnósticos das variáveis',
+    eyebrow: 'PROJETO 3 · QUALIDADE',
+    Icon: ScanLine,
+  },
+  {
+    to: '/projeto-3/metodologia',
+    label: 'Metodologia',
+    heading: 'Relatório técnico',
+    eyebrow: 'PROJETO 3 · MÉTODOS',
+    Icon: BookOpen,
+  },
+]
 const mobileQuery = '(max-width: 700px)'
 function subscribeToViewport(callback: () => void) {
   const media = window.matchMedia(mobileQuery)
@@ -72,7 +102,7 @@ function serverSnapshot() {
   return false
 }
 
-export function Layout({ children, project }: { children: React.ReactNode; project: 1 | 2 }) {
+export function Layout({ children, project }: { children: React.ReactNode; project: 1 | 2 | 3 }) {
   const location = useLocation()
   const isProjectTwo = project === 2
   const [menuOpen, setMenuOpen] = useState(false)
@@ -102,9 +132,8 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
       ? normalizedPath === '/'
       : normalizedPath.startsWith(item.to.split('/').slice(0, 2).join('/')),
   )
-  const activeProjectTwo = projectTwoNavigation.find((item) =>
-    item.to === '/projeto-2' ? normalizedPath === '/projeto-2' : normalizedPath === item.to,
-  )
+  const items = project === 3 ? projectThreeNavigation : projectTwoNavigation
+  const activeProject = items.find((item) => normalizedPath === item.to)
   return (
     <div
       className="app-shell"
@@ -156,22 +185,31 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
             <Layers size={19} aria-hidden="true" />
             Projeto 2
           </Link>
+          <Link
+            to="/projeto-3"
+            aria-current={project === 3 ? 'true' : undefined}
+            className="nav-item project-link"
+            onClick={closeNavigation}
+          >
+            <ScanLine size={19} />
+            Projeto 3
+          </Link>
         </nav>
-        {isProjectTwo ? (
+        {project !== 1 ? (
           <>
-            <p className="nav-label">PROJETO 2</p>
-            <nav aria-label="Navegação do Projeto 2">
-              {projectTwoNavigation.map(({ to, label, Icon }) => (
+            <p className="nav-label">PROJETO {project}</p>
+            <nav aria-label={`Navegação do Projeto ${project}`}>
+              {items.map(({ to, label, Icon }) => (
                 <Link
                   key={to}
-                  to={to}
-                  aria-current={activeProjectTwo?.to === to ? 'page' : undefined}
-                  className={`nav-item ${activeProjectTwo?.to === to ? 'active' : ''}`}
+                  to={project === 3 ? to + location.search : to}
+                  aria-current={activeProject?.to === to ? 'page' : undefined}
+                  className={`nav-item ${activeProject?.to === to ? 'active' : ''}`}
                   onClick={closeNavigation}
                 >
                   <Icon size={19} />
                   {label}
-                  {activeProjectTwo?.to === to && <ChevronRight size={15} />}
+                  {activeProject?.to === to && <ChevronRight size={15} />}
                 </Link>
               ))}
             </nav>
@@ -237,33 +275,37 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
             <span className="breadcrumb">RELATÓRIO NBA</span>
             <ChevronRight size={14} />
             <span>
-              {isProjectTwo
-                ? `Projeto 2 · ${activeProjectTwo?.label ?? 'Página'}`
+              {project !== 1
+                ? `Projeto ${project} · ${activeProject?.label ?? 'Página'}`
                 : active?.label || 'Página'}
             </span>
           </div>
-          {!isProjectTwo && <ReportSearch />}
+          {project === 1 && <ReportSearch />}
           <span className="topbar-status">
             <Activity size={15} />
-            {isProjectTwo ? 'Agrupamento' : 'Análise descritiva'}
+            {project === 3
+              ? 'Seleção de variáveis'
+              : isProjectTwo
+                ? 'Agrupamento'
+                : 'Análise descritiva'}
           </span>
         </header>
         <main ref={mainRef} id="conteudo" tabIndex={-1} inert={mobileMenuOpen}>
           <div className="page-heading">
             <div>
               <div className="eyebrow">
-                {isProjectTwo
-                  ? (activeProjectTwo?.eyebrow ?? 'PROJETO 2 · ANÁLISE DE AGRUPAMENTO')
+                {project !== 1
+                  ? (activeProject?.eyebrow ?? `PROJETO ${project}`)
                   : 'ATLANTA HAWKS × HOUSTON ROCKETS'}
               </div>
               <h1>
-                {isProjectTwo
-                  ? (activeProjectTwo?.heading ?? 'Projeto 2')
+                {project !== 1
+                  ? (activeProject?.heading ?? `Projeto ${project}`)
                   : active?.to === '/'
                     ? 'O jogo, em perspectiva.'
                     : active?.label || 'Página não encontrada'}
               </h1>
-              <p>{isProjectTwo ? 'Projeto 2 · ' : 'Projeto 1 · '}Laboratório de Ciência de Dados</p>
+              <p>Projeto {project} · Laboratório de Ciência de Dados</p>
             </div>
             <span className="season-tag">
               2025<span>—</span>26
@@ -274,7 +316,7 @@ export function Layout({ children, project }: { children: React.ReactNode; proje
           <SectionNavigation />
           <footer className="page-footer">
             <span>QuadraScope · Laboratório de Ciência de Dados · UFAPE</span>
-            {!isProjectTwo && (
+            {project === 1 && (
               <Link to="/dados#origem">
                 Sobre os dados <ArrowUpRight size={13} />
               </Link>

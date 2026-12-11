@@ -22,13 +22,17 @@ const ProjectTwoRoutes = lazy(() =>
   })),
 )
 
+const ProjectThree = lazy(() => import('@/features/project-three/SelectionReport'))
+
 export function App() {
   const location = useLocation()
   const isProjectTwo = Boolean(
     matchPath('/projeto-2', location.pathname) || matchPath('/projeto-2/*', location.pathname),
   )
+  const isProjectThree = Boolean(matchPath('/projeto-3/*', location.pathname))
+  const isProjectOne = !isProjectTwo && !isProjectThree
   const isGuide = location.pathname.replace(/\/+$/, '') === '/guia'
-  const meta = useQuery({ ...metaOptions, enabled: !isGuide && !isProjectTwo })
+  const meta = useQuery({ ...metaOptions, enabled: !isGuide && isProjectOne })
   const client = useQueryClient()
   const [params] = useSearchParams()
   const filtersEnabled = supportsFilters(location.pathname)
@@ -37,12 +41,16 @@ export function App() {
   useEffect(() => {
     if (release) void discardPreviousReleases(client, release)
   }, [client, release])
-  if (!isProjectTwo && !filtersEnabled && location.search) {
+  if (isProjectOne && !filtersEnabled && location.search) {
     return <Navigate to={{ pathname: location.pathname, hash: location.hash }} replace />
   }
   return (
-    <Layout project={isProjectTwo ? 2 : 1}>
-      {isProjectTwo ? (
+    <Layout project={isProjectThree ? 3 : isProjectTwo ? 2 : 1}>
+      {isProjectThree ? (
+        <Suspense fallback={<Loading />}>
+          <ProjectThree />
+        </Suspense>
+      ) : isProjectTwo ? (
         <Suspense fallback={<Loading />}>
           <ProjectTwoRoutes />
         </Suspense>

@@ -228,6 +228,8 @@ test('teclado, menu móvel, tabelas e página atual nos dois perfis', async ({ p
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Projeto 2', exact: true })).toBeFocused()
   await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Projeto 3', exact: true })).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Guia do projeto', exact: true })).toBeFocused()
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
