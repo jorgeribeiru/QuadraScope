@@ -47,6 +47,15 @@ async function unwrap<T>(
   }
 }
 export const api = {
+  selectionMeta: (signal?: AbortSignal) => unwrap(client.GET('/api/projeto-3/v1/meta', { signal })),
+  selection: (
+    team_id: string,
+    target: components['schemas']['PublishedSelectionReport']['target'],
+    signal?: AbortSignal,
+  ) =>
+    unwrap(
+      client.GET('/api/projeto-3/v1/selection', { params: { query: { team_id, target } }, signal }),
+    ),
   projectTwoMeta: (signal?: AbortSignal) =>
     unwrap(client.GET('/api/projeto-2/v1/meta', { signal })),
   projectTwoClustering: (

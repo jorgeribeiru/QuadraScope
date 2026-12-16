@@ -14,6 +14,7 @@ from backend.artifacts.build import build_dataset
 from backend.artifacts.serialization import ArtifactError, digest
 from backend.repositories.artifacts import ArtifactRepository
 from backend.scripts.build_project2 import publish
+from backend.scripts.build_project3 import build as build_selection
 from backend.scripts.prepare_deployment import prepare_deployment
 
 pytestmark = pytest.mark.api
@@ -40,6 +41,7 @@ def deployment_source(tmp_path_factory):
     (frontend / "assets/app.js").write_text("console.log('app')")
     build_dataset(config)
     publish(config)
+    build_selection(config)
     return config
 
 
@@ -171,3 +173,33 @@ def test_telemetry_preserves_unavailable_artifacts_and_validation_errors(source,
         assert (
             invalid.headers["x-quadrascope-worker"] == unavailable.headers["x-quadrascope-worker"]
         )
+
+
+def test_project_three_selection_and_isolation(source):
+    from backend.app.main import create_app
+
+    with TestClient(create_app(source)) as client:
+        prefix = "/api/projeto-3/v1"
+        meta = client.get(prefix + "/meta").json()
+        assert len(meta["teams"]) == 30 and len(meta["targets"]) == 7
+        url = prefix + "/selection?team_id=1610612737&target=PTS"
+        response = client.get(url)
+        assert response.json()["release_id"] == meta["release_id"]
+        assert len(response.json()["rankings"]) == 7
+        assert (
+            client.get(url, headers={"If-None-Match": response.headers["etag"]}).status_code == 304
+        )
+        assert client.get(url.replace("PTS", "WL")).status_code == 422
+        assert client.get(url.replace("1610612737", "0")).status_code == 422
+        assert client.get(url + "&extra=x").status_code == 422
+        file = (
+            source.processed_data_dir
+            / "projeto-3"
+            / "releases"
+            / meta["release_id"]
+            / "1610612737-PTS.json"
+        )
+        file.unlink()
+        assert client.get(url).status_code == 503
+        assert client.get("/api/v1/health").status_code == 200
+        assert client.get("/api/projeto-2/v1/meta").status_code == 200

@@ -30,9 +30,11 @@ from backend.artifacts.clustering_models import (
     ProjectTwoComparisonResponse,
     ProjectTwoManifest,
 )
+from backend.artifacts.selection_models import SelectionMeta, SelectionQuery, SelectionResponse
 from backend.artifacts.serialization import ArtifactError, canonical_bytes, digest
 from backend.repositories.artifacts import ArtifactRepository
 from backend.repositories.clustering import ClusteringRepository
+from backend.repositories.selection import SelectionRepository
 
 logger = logging.getLogger(__name__)
 ERRORS = {code: {"model": schemas.ErrorResponse} for code in (404, 422, 503)}
@@ -115,7 +117,13 @@ def create_app(config: Settings = settings, artifact_root: Path | None = None) -
             application.state.clustering = ClusteringRepository(configured_root, config)
         except (ArtifactError, OSError) as error:
             logger.warning("Não foi possível carregar o agrupamento: %s", error)
+        try:
+            application.state.selection = SelectionRepository(configured_root)
+        except (ArtifactError, OSError) as error:
+            application.state.selection = None
+            logger.warning("Projeto 3 indisponível: %s", error)
         yield
+        application.state.selection = None
         application.state.analysis = None
         application.state.clustering = None
 
@@ -358,6 +366,33 @@ def create_app(config: Settings = settings, artifact_root: Path | None = None) -
         return respond(request, ProjectTwoComparisonResponse, repository.comparison(query.scope))
 
     application.include_router(project_two)
+    selection = APIRouter(
+        prefix="/api/projeto-3/v1",
+        tags=["Projeto 3"],
+        responses={**ERRORS, 304: {"description": "Conteúdo não modificado"}},
+    )
+
+    def selection_repo(request: Request):
+        repo = request.app.state.selection
+        if repo is None:
+            raise HTTPException(503, "Resultados do Projeto 3 indisponíveis.")
+        return repo
+
+    @selection.get("/meta", response_model=SelectionMeta)
+    def selection_meta(request: Request, query: Annotated[NoQuery, Query()]):
+        return respond(request, SelectionMeta, selection_repo(request).meta)
+
+    @selection.get("/selection", response_model=SelectionResponse)
+    def selection_result(request: Request, query: Annotated[SelectionQuery, Query()]):
+        repo = selection_repo(request)
+        if query.team_id not in repo.meta["teams"]:
+            raise HTTPException(422, "Time fora do catálogo.")
+        result = repo.selection(query.team_id, query.target)
+        return respond(
+            request, SelectionResponse, {**result, "release_id": repo.meta["release_id"]}
+        )
+
+    application.include_router(selection)
     return application
 
 

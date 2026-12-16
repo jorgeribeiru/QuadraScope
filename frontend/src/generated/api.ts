@@ -55,6 +55,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projeto-3/v1/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Selection Meta */
+        get: operations["selection_meta_api_projeto_3_v1_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projeto-3/v1/selection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Selection Result */
+        get: operations["selection_result_api_projeto_3_v1_selection_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/anomalies": {
         parameters: {
             query?: never;
@@ -915,6 +949,33 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** Diagnostic */
+        Diagnostic: {
+            /** Beta */
+            beta?: number | null;
+            /** Extremes */
+            extremes: number;
+            /** Missing */
+            missing: number;
+            /** P Raw */
+            p_raw?: number | null;
+            /** Pearson P */
+            pearson_p?: number | null;
+            /** Pearson Trimmed */
+            pearson_trimmed?: number | null;
+            /** Permutation */
+            permutation?: number | null;
+            /** Permutation Sd */
+            permutation_sd?: number | null;
+            /** Reason */
+            reason: string;
+            /** Skew */
+            skew: number | null;
+            /** Vif After */
+            vif_after: number | null;
+            /** Vif Before */
+            vif_before: number | null;
+        };
         /** DictionaryColumn */
         DictionaryColumn: {
             /** Analysis Eligible */
@@ -1008,6 +1069,26 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["Error"];
+        };
+        /** FeatureRank */
+        FeatureRank: {
+            /** Feature */
+            feature: string;
+            /** Position */
+            position: number | null;
+            /** Score */
+            score: number | null;
+            /** Top Counts */
+            top_counts: [
+                number,
+                number,
+                number
+            ];
+        };
+        /** Fold */
+        Fold: {
+            train: components["schemas"]["SelectionPeriod"];
+            validation: components["schemas"]["SelectionPeriod"];
         };
         /** GrubbsTest */
         GrubbsTest: {
@@ -1356,6 +1437,52 @@ export interface components {
                 };
             };
         };
+        /** PublishedInsufficientSelection */
+        PublishedInsufficientSelection: {
+            /** Available */
+            available: number;
+            /** Reason */
+            reason: string;
+            /** Release Id */
+            release_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "PTS" | "REB" | "AST" | "STL" | "BLK" | "PF" | "FG3M";
+            /** Team Id */
+            team_id: string;
+        };
+        /** PublishedSelectionReport */
+        PublishedSelectionReport: {
+            /** Alpha */
+            alpha: number;
+            /** Diagnostics */
+            diagnostics: {
+                [key: string]: components["schemas"]["Diagnostic"];
+            };
+            /** Errors */
+            errors: {
+                [key: string]: number | null;
+            };
+            /** Folds */
+            folds: components["schemas"]["Fold"][];
+            /** Rankings */
+            rankings: {
+                [key: string]: components["schemas"]["FeatureRank"][];
+            };
+            /** Release Id */
+            release_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "PTS" | "REB" | "AST" | "STL" | "BLK" | "PF" | "FG3M";
+            /** Team Id */
+            team_id: string;
+            test: components["schemas"]["SelectionPeriod"];
+            train: components["schemas"]["SelectionPeriod"];
+        };
         /** Quality */
         Quality: {
             /** Checks */
@@ -1534,6 +1661,48 @@ export interface components {
              */
             venue: "all" | "home" | "away";
         };
+        /** SelectionMeta */
+        SelectionMeta: {
+            /** Dependencies */
+            dependencies: {
+                [key: string]: string;
+            };
+            /** Files */
+            files: {
+                [key: string]: string;
+            };
+            /** Release Id */
+            release_id: string;
+            /** Source */
+            source: string;
+            /** Targets */
+            targets: ("PTS" | "REB" | "AST" | "STL" | "BLK" | "PF" | "FG3M")[];
+            /** Teams */
+            teams: {
+                [key: string]: string;
+            };
+            /** Version */
+            version: string;
+            /** Window */
+            window: number;
+        };
+        /** SelectionPeriod */
+        SelectionPeriod: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** N */
+            n: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
+        /** SelectionResponse */
+        SelectionResponse: components["schemas"]["PublishedSelectionReport"] | components["schemas"]["PublishedInsufficientSelection"];
         /** SimilarTeamPair */
         SimilarTeamPair: {
             /** Distance */
@@ -1820,6 +1989,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectTwoManifest"];
+                };
+            };
+            /** @description Conteúdo não modificado */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    selection_meta_api_projeto_3_v1_meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionMeta"];
+                };
+            };
+            /** @description Conteúdo não modificado */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    selection_result_api_projeto_3_v1_selection_get: {
+        parameters: {
+            query: {
+                team_id: string;
+                target: "PTS" | "REB" | "AST" | "STL" | "BLK" | "PF" | "FG3M";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionResponse"];
                 };
             };
             /** @description Conteúdo não modificado */
